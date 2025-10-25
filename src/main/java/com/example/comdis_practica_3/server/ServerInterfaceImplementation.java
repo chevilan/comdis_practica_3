@@ -16,7 +16,7 @@ public class ServerInterfaceImplementation extends UnicastRemoteObject implement
     public boolean registerUser(User user) throws RemoteException {
         return serverState.registerUser(user);
     }
-    public boolean unregisterUser(User user) throws RemoteException {
-        return serverState.unregisterUser(user);
+    public boolean unregisterUser(String username) throws RemoteException {
+        return serverState.unregisterUser(username);
     }
 }

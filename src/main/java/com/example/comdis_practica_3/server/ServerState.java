@@ -20,10 +20,14 @@ public class ServerState {
         return true;
     }
 
-    public boolean unregisterUser(User user) {
-        if (!users.contains(user))
-            return false;
-        users.remove(user);
-        return true;
+    public boolean unregisterUser(String username) {
+        for (User user : users) {
+            if (user.getUsername().equals(username)) {
+                users.remove(user);
+                System.out.println("User " + user.getUsername() + " has been unregistered!");
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -17,6 +17,7 @@ public class ClientLoginApplication extends Application {
         Scene scene = new Scene(loader.load(), 320, 240);
         stage.setTitle("Log in");
         stage.setScene(scene);
+        stage.initStyle(javafx.stage.StageStyle.UTILITY);
         stage.show();
     }
 }

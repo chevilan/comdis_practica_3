@@ -36,4 +36,19 @@ public class ServerService {
         };
     }
 
+    public Task<Boolean> disconnect(String username) {
+        return new Task<>() {
+            @Override
+            protected Boolean call() throws Exception {
+                System.out.println("Desconectando del servidor...");
+                if (!isConnected) {
+                    return Boolean.FALSE;
+                }
+
+                isConnected = Boolean.valueOf(server.unregisterUser(username));
+                return isConnected;
+            }
+        };
+    }
+
 }

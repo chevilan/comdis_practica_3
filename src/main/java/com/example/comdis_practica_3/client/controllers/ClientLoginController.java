@@ -59,6 +59,12 @@ public class ClientLoginController {
         controller.initData(username);
 
         Stage stage = (Stage) usernameField.getScene().getWindow();
+
+        // se ejecuta cuando se intenta cerrar la ventana
+        stage.setOnCloseRequest(event -> {
+            controller.handleWindowClose();
+        });
+
         stage.setScene(scene);
     }
 }
