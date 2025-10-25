@@ -27,7 +27,8 @@ tasks.withType<JavaCompile> {
 
 application {
     mainModule.set("com.example.comdis_practica_3")
-    mainClass.set("com.example.comdis_practica_3.HelloApplication")
+    // Use the client login application as the main class so `gradle run` launches the login window
+    mainClass.set("com.example.comdis_practica_3.client.ClientLoginApplication")
 }
 
 javafx {

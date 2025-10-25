@@ -22,7 +22,7 @@ public class Server {
             System.out.println("Servidor corriendo " + registryURL);
         }
         catch (Exception re) {
-            System.out.println("Exception in HelloServer.main: " + re);
+            System.out.println("Exception in server: " + re);
         }
     }
 
@@ -31,8 +31,9 @@ public class Server {
             Registry registry = LocateRegistry.getRegistry(port);
             registry.list();
         } catch (RemoteException e) {
-            System.out.println("RMI registry cannot be located at port " + port);
-            final Registry registry = LocateRegistry.createRegistry(port);System.out.println("RMI registry created at port " + port);
+            System.out.println("RMI registry cannot be located at port " + port + ": " + e.getMessage());
+            final Registry registry = LocateRegistry.createRegistry(port);
+            System.out.println("RMI registry created at port " + port);
         }
     }
 

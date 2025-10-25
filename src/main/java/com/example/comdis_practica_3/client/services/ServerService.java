@@ -1,0 +1,39 @@
+package com.example.comdis_practica_3.client.services;
+
+import com.example.comdis_practica_3.common.constants.Constants;
+import com.example.comdis_practica_3.common.interfaces.ServerInterface;
+import com.example.comdis_practica_3.common.models.User;
+import javafx.concurrent.Task;
+
+import java.rmi.Naming;
+import java.rmi.RemoteException;
+
+public class ServerService {
+    /* singleton (crazy) */
+    private static ServerService instance;
+    private ServerInterface server;
+    private boolean isConnected = false;
+
+    public static ServerService getInstance() {
+        if (instance == null) {
+            instance = new ServerService();
+        }
+        return instance;
+    }
+    /* Task es una función que se ejecuta en otro hilo en javafx, ServerInterface es lo que devuelve la función run */
+    public Task<ServerInterface> connect(User user) {
+        return new Task<>() {
+            /* esto sería como la función run de runnable */
+            @Override
+            protected ServerInterface call() throws Exception {
+                System.out.println("Conectando al servidor...");
+                server = (ServerInterface) Naming.lookup(Constants.REGISTRY_URL);
+
+                isConnected = server.registerUser(user);
+                System.out.println("Conexión establecida");
+                return server;
+            }
+        };
+    }
+
+}
