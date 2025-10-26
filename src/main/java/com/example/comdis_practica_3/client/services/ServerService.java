@@ -6,6 +6,7 @@ import com.example.comdis_practica_3.common.models.User;
 import javafx.concurrent.Task;
 
 import java.rmi.Naming;
+import java.rmi.RemoteException;
 
 public class ServerService {
     /* singleton (crazy) */
@@ -19,18 +20,21 @@ public class ServerService {
         }
         return instance;
     }
+
     /* Task es una función que se ejecuta en otro hilo en javafx, ServerInterface es lo que devuelve la función run */
-    public Task<ServerInterface> connect(User user) {
+    public Task<User> login(String username, String password) {
         return new Task<>() {
             /* esto sería como la función run de runnable */
             @Override
-            protected ServerInterface call() throws Exception {
+            protected User call() throws Exception {
                 System.out.println("Conectando al servidor...");
                 server = (ServerInterface) Naming.lookup(Constants.REGISTRY_URL);
-
-                isConnected = server.registerUser(user);
-                System.out.println("Conexión establecida");
-                return server;
+                User user = server.login(username, password);
+                if (user != null) {
+                    isConnected = true;
+                    System.out.println("Conexión establecida para usuario: " + username);
+                }
+                return user;
             }
         };
     }
@@ -46,6 +50,19 @@ public class ServerService {
 
                 isConnected = Boolean.valueOf(server.disconnect(username));
                 return isConnected;
+            }
+        };
+    }
+
+    public Task<Boolean> registerUser(String username, String password) {
+        return new Task<>() {
+            @Override
+            protected Boolean call() throws Exception {
+                System.out.println("Registrando nuevo usuario: " + username);
+                server = (ServerInterface) Naming.lookup(Constants.REGISTRY_URL);
+                boolean result = server.registerUser(username, password);
+                System.out.println("Usuario registrado: " + result);
+                return result;
             }
         };
     }

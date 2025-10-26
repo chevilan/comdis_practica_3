@@ -7,22 +7,20 @@ import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
 public class ServerInterfaceImplementation extends UnicastRemoteObject implements ServerInterface {
-    ServerState serverState;
 
     public ServerInterfaceImplementation(ServerState serverState) throws RemoteException {
         super();
-        this.serverState = serverState;
     }
-    public boolean registerUser(User user) throws RemoteException {
-        return serverState.registerUser(user);
+    public boolean registerUser(String username, String password) throws RemoteException {
+        return ServerState.getInstance().registerUser(username, password);
     }
     public boolean disconnect(String username) throws RemoteException {
-        return serverState.disconnect(username);
+        return ServerState.getInstance().disconnect(username);
     }
     public boolean deleteUser(String username) throws RemoteException {
         return false;
     }
     public User login(String username, String password) throws RemoteException {
-        return null;
+        return ServerState.getInstance().login(username, password);
     }
 }

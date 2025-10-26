@@ -1,33 +1,39 @@
 package com.example.comdis_practica_3.server;
 
+import com.example.comdis_practica_3.client.services.ServerService;
+import com.example.comdis_practica_3.common.database.DatabaseManager;
 import com.example.comdis_practica_3.common.models.User;
+
+import java.rmi.RemoteException;
 import java.util.ArrayList;
 
 public class ServerState {
-    ArrayList<User> users = new ArrayList<>();
+    private static ServerState instance;
+    ArrayList<User> connectedUsers = new ArrayList<>();
 
-    public ServerState() {}
-
-    public ArrayList<User> getUsers() {
-        return users;
+    public static ServerState getInstance() {
+        if (instance == null) {
+            instance = new ServerState();
+        }
+        return instance;
     }
 
-    public boolean registerUser(User user) {
-        if (users.contains(user))
-            return false;
-        users.add(user);
-        System.out.println("User " + user.getUsername() + " has been registered!");
-        return true;
+    public boolean registerUser(String username, String password) throws RemoteException {
+        return DatabaseManager.getInstance().registerUser(username, password);
     }
 
     public boolean disconnect(String username) {
-        for (User user : users) {
+        for (User user : connectedUsers) {
             if (user.getUsername().equals(username)) {
-                users.remove(user);
+                connectedUsers.remove(user);
                 System.out.println("User " + user.getUsername() + " has been unregistered!");
                 return true;
             }
         }
         return false;
+    }
+
+    public User login(String username, String password) {
+        return DatabaseManager.getInstance().loginUser(username, password);
     }
 }

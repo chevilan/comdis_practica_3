@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane prefHeight="500.0" prefWidth="600.0" styleClass="root" stylesheets="@client-login.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.comdis_practica_3.client.controllers.ClientRegisterController">
+    <top>
+        <HBox alignment="TOP_RIGHT" prefHeight="50.0" prefWidth="600.0" BorderPane.alignment="TOP_RIGHT">
+            <padding>
+                <Insets top="10" right="15" />
+            </padding>
+            <children>
+                <Button mnemonicParsing="false" onAction="#handleClose" styleClass="close-button" stylesheets="@client-login.css" text="X" />
+            </children>
+        </HBox>
+    </top>
+    <center>
+        <StackPane prefHeight="450.0" prefWidth="600.0">
+            <children>
+                <VBox alignment="CENTER" spacing="20.0" styleClass="vbox" stylesheets="@client-login.css" StackPane.alignment="CENTER">
+                    <children>
+                        <Label styleClass="titulo" stylesheets="@client-login.css" text="Registrarse" />
+                        <TextField fx:id="usernameField" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="40.0" prefWidth="300.0" promptText="usuario" />
+                        <PasswordField fx:id="passwordField" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="40.0" prefWidth="300.0" promptText="contraseña" />
+                        <PasswordField fx:id="confirmPasswordField" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="40.0" prefWidth="300.0" promptText="confirmar contraseña" />
+                        <HBox alignment="CENTER" spacing="15.0">
+                            <children>
+                                <Button mnemonicParsing="false" onAction="#handleBack" styleClass="register-button" stylesheets="@client-login.css" text="Atrás" />
+                                <Button mnemonicParsing="false" onAction="#handleRegister" styleClass="login-button" stylesheets="@client-login.css" text="Registrar" />
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+                <ProgressIndicator fx:id="progressIndicator" progress="0.0" visible="false" />
+            </children>
+        </StackPane>
+    </center>
+</BorderPane>
+

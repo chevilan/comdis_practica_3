@@ -35,17 +35,28 @@ public class DatabaseManager {
      */
     private void connect() {
         try {
-            Class.forName(Constants.DB_DRIVER);
+            // Cargar el driver de PostgreSQL
+            try {
+                Class.forName("org.postgresql.Driver");
+            } catch (ClassNotFoundException e) {
+                System.err.println("⚠ Intentando cargar PostgreSQL driver de forma alternativa...");
+                // si falla, intentar la nueva forma
+                try {
+                    new org.postgresql.Driver();
+                } catch (Exception ex) {
+                    System.err.println("✗ Driver PostgreSQL no encontrado: " + ex.getMessage());
+                }
+            }
+
             this.connection = DriverManager.getConnection(
                     Constants.DB_URL,
                     Constants.DB_USER,
                     Constants.DB_PASSWORD
             );
-            System.out.println("✓ Conectado a Supabase PostgreSQL exitosamente");
-        } catch (ClassNotFoundException e) {
-            System.err.println("✗ Driver PostgreSQL no encontrado: " + e.getMessage());
+            System.out.println("✓ Conectado a PostgreSQL exitosamente");
         } catch (SQLException e) {
             System.err.println("✗ Error al conectar a la BD: " + e.getMessage());
+            System.err.println("  URL: " + Constants.DB_URL);
         }
     }
 
@@ -496,4 +507,3 @@ public class DatabaseManager {
         return isConnected();
     }
 }
-

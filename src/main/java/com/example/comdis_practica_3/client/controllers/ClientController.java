@@ -12,25 +12,25 @@ public class ClientController {
     @FXML
     private Label welcomeText;
 
-    private String username;
+    private User user;
 
-    public void initData(String username) {
-        this.username = username;
-        welcomeText.setText("Welcome, " + username + "!");
+    public void initData(User user) {
+        this.user = user;
+        welcomeText.setText("Welcome, " + user.getUsername() + "!");
     }
 
     @FXML
     private void onHelloButtonClick() {
-        welcomeText.setText("Hello, " + username + "!");
+        welcomeText.setText("Hello, " + user.getUsername() + "!");
     }
 
     public void handleWindowClose() {
-        System.out.println("Cerrando sesión del usuario: " + username);
+        System.out.println("Cerrando sesión del usuario: " + user.getUsername());
         disconnect();
     }
 
     private void disconnect() {
-        Task<Boolean> task = ServerService.getInstance().disconnect(username);
+        Task<Boolean> task = ServerService.getInstance().disconnect(user.getUsername());
         new Thread(task).start();
     }
 }
