@@ -20,7 +20,7 @@ public class ServerState {
         return true;
     }
 
-    public boolean unregisterUser(String username) {
+    public boolean disconnect(String username) {
         for (User user : users) {
             if (user.getUsername().equals(username)) {
                 users.remove(user);

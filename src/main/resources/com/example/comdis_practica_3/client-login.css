@@ -1,15 +1,15 @@
 .root {
     -fx-background-color: #2a2622;
-    -fx-font-family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif";
+    -fx-font-family: "Adwaita Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     -fx-font-size: 13px;
 }
 
 .login-container {
     -fx-background-color: #3a3633;
-    -fx-background-radius: 12px;
+    -fx-background-radius: 24px;
     -fx-border-width: 1px;
     -fx-border-color: #504d49;
-    -fx-border-radius: 12px;
+    -fx-border-radius: 24px;
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 25, 0.2, 0, 8);
     -fx-padding: 48px 42px;
 }
@@ -21,11 +21,11 @@
 }
 
 .titulo {
-    -fx-font-size: 28px;
-    -fx-font-weight: bold;
+    -fx-font-size: 48px;
+    -fx-font-weight: 900;
     -fx-text-fill: #ffffff;
-    -fx-font-family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif";
-    -fx-letter-spacing: -0.5px;
+    -fx-font-family: "Adwaita Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -fx-letter-spacing: -1px;
 }
 
 .subtitle {
@@ -40,47 +40,55 @@
     -fx-background-color: #3a3633;
     -fx-border-color: #504d49;
     -fx-border-width: 1px;
-    -fx-padding: 8px 14px;
+    -fx-border-radius: 16px;
+    -fx-background-radius: 16px;
+    -fx-padding: 12px 18px;
     -fx-text-fill: #ffffff;
     -fx-font-size: 13px;
-    -fx-font-family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif";
+    -fx-font-family: "Adwaita Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     -fx-cursor: text;
     -fx-text-alignment: left;
     -fx-font-smoothing-type: gray;
-    -fx-pref-height: 36px;
+    -fx-pref-height: 40px;
 }
 
 .text-field:focused,
 .password-field:focused {
     -fx-border-color: #818cf8;
-    -fx-border-width: 1.5px;
+    -fx-border-width: 2px;
     -fx-background-color: #3a3633;
-    -fx-effect: dropshadow(three-pass-box, rgba(129, 140, 248, 0.2), 8, 0, 0, 2);
+    -fx-effect: dropshadow(three-pass-box, rgba(129, 140, 248, 0.3), 10, 0, 0, 3);
 }
 
+.text-field:prompt-text,
+.password-field:prompt-text {
+    -fx-text-fill: #706d69;
+}
 
 .login-button {
     -fx-background-color: #818cf8;
-    -fx-text-fill: #ffffff;
-    -fx-font-size: 14px;
-    -fx-font-weight: 600;
-    -fx-padding: 8px 24px;
+    -fx-text-fill: #000000;
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-padding: 10px 24px;
     -fx-cursor: hand;
+    -fx-background-radius: 25px;
+    -fx-border-radius: 25px;
     -fx-effect: dropshadow(three-pass-box, rgba(129, 140, 248, 0.3), 12, 0.2, 0, 4);
-    -fx-font-family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif";
+    -fx-font-family: "Adwaita Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     -fx-min-width: 100px;
-    -fx-pref-height: 36px;
+    -fx-pref-height: 40px;
+    -fx-border-width: 0px;
 }
 
 .login-button:hover {
     -fx-background-color: #6366f1;
     -fx-effect: dropshadow(three-pass-box, rgba(99, 102, 241, 0.4), 16, 0.2, 0, 6);
-    -fx-scale-x: 1.02;
-    -fx-scale-y: 1.02;
 }
 
 .login-button:pressed {
     -fx-background-color: #4f46e5;
+    -fx-text-fill: #000000;
     -fx-effect: dropshadow(three-pass-box, rgba(79, 70, 229, 0.3), 8, 0.2, 0, 2);
 }
 
@@ -91,17 +99,46 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 4, 0, 0, 1);
 }
 
+.register-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #818cf8;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-padding: 10px 24px;
+    -fx-border-color: #818cf8;
+    -fx-border-width: 2px;
+    -fx-border-radius: 25px;
+    -fx-background-radius: 25px;
+    -fx-cursor: hand;
+    -fx-font-family: "Adwaita Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    -fx-pref-height: 40px;
+}
+
+.register-button:hover {
+    -fx-background-color: rgba(129, 140, 248, 0.1);
+    -fx-border-color: #6366f1;
+    -fx-text-fill: #6366f1;
+    -fx-effect: dropshadow(three-pass-box, rgba(99, 102, 241, 0.2), 8, 0.2, 0, 3);
+}
+
+.register-button:pressed {
+    -fx-background-color: rgba(129, 140, 248, 0.2);
+    -fx-border-color: #4f46e5;
+    -fx-text-fill: #4f46e5;
+}
+
 .secondary-button {
     -fx-background-color: transparent;
     -fx-text-fill: #818cf8;
     -fx-font-size: 13px;
     -fx-font-weight: 500;
-    -fx-padding: 8px 16px;
+    -fx-padding: 10px 20px;
     -fx-border-color: #818cf8;
     -fx-border-width: 1.5px;
-    -fx-border-radius: 8px;
+    -fx-border-radius: 16px;
+    -fx-background-radius: 16px;
     -fx-cursor: hand;
-    -fx-font-family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif";
+    -fx-font-family: "Adwaita Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .secondary-button:hover {
@@ -118,7 +155,7 @@
 .label {
     -fx-text-fill: #ffffff;
     -fx-font-size: 13px;
-    -fx-font-family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif";
+    -fx-font-family: "Adwaita Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .label-muted {

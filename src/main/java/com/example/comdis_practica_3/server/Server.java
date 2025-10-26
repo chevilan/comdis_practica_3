@@ -11,6 +11,7 @@ import java.net.*;
 
 public class Server {
     public static void main(String args[]) {
+        /* mismo codigo que practica anterior */
         try{
             startRegistry(Constants.SERVER_PORT);
             ServerState serverState = new ServerState();

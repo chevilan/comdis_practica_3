@@ -6,7 +6,6 @@ import com.example.comdis_practica_3.common.models.User;
 import javafx.concurrent.Task;
 
 import java.rmi.Naming;
-import java.rmi.RemoteException;
 
 public class ServerService {
     /* singleton (crazy) */
@@ -45,7 +44,7 @@ public class ServerService {
                     return Boolean.FALSE;
                 }
 
-                isConnected = Boolean.valueOf(server.unregisterUser(username));
+                isConnected = Boolean.valueOf(server.disconnect(username));
                 return isConnected;
             }
         };

@@ -2,20 +2,75 @@ package com.example.comdis_practica_3.common.models;
 
 import java.util.ArrayList;
 import java.io.Serializable;
+import java.sql.Timestamp;
 
 public class User implements Serializable {
     private static final long serialVersionUID = 1L;
-    int id;
-    String username;
-    String password;
-    ArrayList<User> friends;
+    private int id;
+    private String username;
+    private String password;
+    private Timestamp registrationDate;
+    private ArrayList<User> friends;
 
     public User(String username, String password) {
         this.username = username;
         this.password = password;
     }
 
+    public User(int id, String username, String password, Timestamp registrationDate) {
+        this.id = id;
+        this.username = username;
+        this.password = password;
+        this.registrationDate = registrationDate;
+    }
+
+    // Getters and Setters
+    public int getId() {
+        return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public String getUsername() {
         return this.username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public Timestamp getRegistrationDate() {
+        return registrationDate;
+    }
+
+    public void setRegistrationDate(Timestamp registrationDate) {
+        this.registrationDate = registrationDate;
+    }
+
+    public ArrayList<User> getFriends() {
+        return friends;
+    }
+
+    public void setFriends(ArrayList<User> friends) {
+        this.friends = friends;
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", username='" + username + '\'' +
+                ", registrationDate=" + registrationDate +
+                '}';
     }
 }

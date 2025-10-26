@@ -6,5 +6,7 @@ import java.rmi.*;
 
 public interface ServerInterface extends Remote {
     public boolean registerUser(User user) throws RemoteException;
-    public boolean unregisterUser(String username) throws RemoteException;
+    public boolean disconnect(String username) throws RemoteException;
+    public boolean deleteUser(String username) throws RemoteException;
+    public User login(String username, String password) throws RemoteException;
 }
