@@ -50,6 +50,12 @@ public class ClientLoginController {
         return true;
     }
 
+    @FXML
+    private void handleClose() {
+        Stage stage = (Stage) usernameField.getScene().getWindow();
+        stage.close();
+    }
+
     private void openMainClient(String username) throws Exception {
 
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/comdis_practica_3/client-view.fxml"));
