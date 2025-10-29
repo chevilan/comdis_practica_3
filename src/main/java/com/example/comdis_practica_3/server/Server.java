@@ -15,7 +15,7 @@ public class Server {
         try{
             startRegistry(Constants.SERVER_PORT);
             ServerState serverState = new ServerState();
-            ServerInterface serverInterface = new ServerInterfaceImplementation(serverState);
+            ServerInterface serverInterface = new ServerInterfaceImplementation();
             String registryURL = Constants.REGISTRY_URL;
             Naming.rebind(registryURL, serverInterface);
             System.out.println("Iniciando servidor...");

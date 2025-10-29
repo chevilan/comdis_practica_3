@@ -6,9 +6,15 @@ import com.example.comdis_practica_3.common.models.User;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class ServerState {
     private static ServerState instance;
+    /**
+     * TODO: lo que quiero hacer es que cuando se haga el login, se mande tambien la ip y puerto del cliente para poder
+     * comunicarse con el y ejecutar sus funciones de rmi ahi.
+     */
+    HashMap<String,User> connections;
     ArrayList<User> connectedUsers = new ArrayList<>();
 
     public static ServerState getInstance() {

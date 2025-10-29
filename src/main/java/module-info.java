@@ -8,6 +8,7 @@ module com.example.comdis_practica_3 {
     requires java.sql;
     requires javafx.graphics;
     requires org.postgresql.jdbc;
+    requires com.example.comdis_practica_3;
 
     opens com.example.comdis_practica_3.client to javafx.fxml, javafx.graphics;
     opens com.example.comdis_practica_3.client.controllers to javafx.fxml, javafx.graphics;

@@ -11,6 +11,7 @@ public class User implements Serializable {
     private String password;
     private Timestamp registrationDate;
     private ArrayList<User> friends;
+    private String address;
 
     public User(String username, String password) {
         this.username = username;
@@ -63,6 +64,19 @@ public class User implements Serializable {
 
     public void setFriends(ArrayList<User> friends) {
         this.friends = friends;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    // asi se preserva la privacidadd de los usuarios
+    public User copyWithoutFriends() {
+        return new User(id, username, password, registrationDate);
     }
 
     @Override

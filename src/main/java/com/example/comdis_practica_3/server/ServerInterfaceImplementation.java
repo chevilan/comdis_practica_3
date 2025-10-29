@@ -8,7 +8,7 @@ import java.rmi.server.UnicastRemoteObject;
 
 public class ServerInterfaceImplementation extends UnicastRemoteObject implements ServerInterface {
 
-    public ServerInterfaceImplementation(ServerState serverState) throws RemoteException {
+    public ServerInterfaceImplementation() throws RemoteException {
         super();
     }
     public boolean registerUser(String username, String password) throws RemoteException {

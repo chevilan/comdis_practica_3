@@ -1,0 +1,101 @@
+package com.example.comdis_practica_3.client.services;
+
+
+import com.example.comdis_practica_3.client.ClientInterfaceImplementation;
+import com.example.comdis_practica_3.client.controllers.ClientController;
+import com.example.comdis_practica_3.client.controllers.ClientLoginController;
+
+import java.net.MalformedURLException;
+import java.rmi.*;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+
+/**
+ * clase de escucha. es necesario poner el cliente a escuchar antes de loggearse, porque para recibir una respuesta hace
+ * falta conocer el puerto
+ */
+public class ClientService {
+    private static final ClientService instance = new ClientService();
+
+    private ClientController controller; // controlador de la ui del cliente
+    private ClientLoginController loginController;
+    private String host = "localhost";
+    private int port;
+    private int basePort = 3000;
+    private int maxPortAttempts = 10;
+    private ClientInterfaceImplementation clientInterface;
+
+    private ClientService(){}
+
+    public void startListener() {
+        new Thread(() -> {
+            boolean connected = false;
+            int currentPort = basePort;
+
+            for (int attempt = 0; attempt < maxPortAttempts && !connected; attempt++) {
+                try {
+                    Registry registry = LocateRegistry.createRegistry(currentPort);
+                    System.out.println("→ Registry creado en puerto: " + currentPort);
+
+                    clientInterface = new ClientInterfaceImplementation();
+                    String registryURL = "rmi://localhost:" + Integer.toString(currentPort) + "/client";
+                    registry.rebind(registryURL, clientInterface);
+
+                    System.out.println("✓ Cliente registrado correctamente en puerto " + currentPort);
+                    connected = true;
+
+                } catch (RemoteException e) {
+                    // Puerto ocupado, probar el siguiente
+                    System.out.println("✗ Puerto " + currentPort + " no disponible, probando siguiente...");
+                    currentPort++;
+
+                } catch (Exception e) {
+                    System.err.println("Error inesperado: " + e.getMessage());
+                    e.printStackTrace();
+                    currentPort++;
+                }
+            }
+
+            if (!connected) {
+                System.err.println("❌ No se pudo iniciar después de " + maxPortAttempts + " intentos");
+            }
+
+            this.port = currentPort;
+        }, "Client-RMI-Listener").start();
+    }
+
+    public static ClientService getInstance(){
+        return instance;
+    }
+
+    public void registerController(ClientController controller) {
+        this.controller = controller;
+    }
+
+    public void unregisterController(ClientController controller) {
+        if (this.controller == controller) this.controller = null;
+    }
+
+    public void registerLoginController(ClientLoginController loginController) {
+        this.loginController = loginController;
+    }
+
+    public void unregisterLoginController(ClientLoginController loginController) {
+        if (this.loginController == loginController) this.loginController = null;
+    }
+
+    public int getPort() {
+        return port;
+    }
+
+    public void setPort(int port) {
+        this.port = port;
+    }
+
+    public String getHost() {
+        return host;
+    }
+    public void setHost(String host) {
+        this.host = host;
+    }
+}

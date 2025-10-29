@@ -2,10 +2,13 @@ package com.example.comdis_practica_3.client.controllers;
 
 import com.example.comdis_practica_3.client.services.ServerService;
 import com.example.comdis_practica_3.common.interfaces.ServerInterface;
+import com.example.comdis_practica_3.common.models.FriendRequest;
 import com.example.comdis_practica_3.common.models.User;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+
+import java.util.ArrayList;
 
 public class ClientController {
 
@@ -13,6 +16,8 @@ public class ClientController {
     private Label welcomeText;
 
     private User user;
+    private ArrayList<User> connectedUsers = new ArrayList<>();
+    private ArrayList<FriendRequest> friendRequests = new ArrayList<>();
 
     public void initData(User user) {
         this.user = user;
@@ -30,7 +35,7 @@ public class ClientController {
     }
 
     private void disconnect() {
-        Task<Boolean> task = ServerService.getInstance().disconnect(user.getUsername());
+        Task<Boolean> task = ServerService.getInstance().disconnect(user.getUsername() );
         new Thread(task).start();
     }
 }
