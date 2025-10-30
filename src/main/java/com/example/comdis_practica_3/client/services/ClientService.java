@@ -4,8 +4,9 @@ package com.example.comdis_practica_3.client.services;
 import com.example.comdis_practica_3.client.ClientInterfaceImplementation;
 import com.example.comdis_practica_3.client.controllers.ClientController;
 import com.example.comdis_practica_3.client.controllers.ClientLoginController;
+import com.example.comdis_practica_3.common.models.Message;
+import com.example.comdis_practica_3.common.models.User;
 
-import java.net.MalformedURLException;
 import java.rmi.*;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -24,6 +25,7 @@ public class ClientService {
     private int basePort = 3000;
     private int maxPortAttempts = 10;
     private ClientInterfaceImplementation clientInterface;
+    private boolean connected = false;
 
     private ClientService(){}
 
@@ -33,7 +35,9 @@ public class ClientService {
 
     public void startListener() {
         new Thread(() -> {
-            boolean connected = false;
+            if (connected) {
+                return;
+            }
             int currentPort = basePort;
 
             for (int attempt = 0; attempt < maxPortAttempts && !connected; attempt++) {
@@ -70,7 +74,46 @@ public class ClientService {
         }, "Client-RMI-Listener").start();
     }
 
+    public boolean notifyUserConnected(User connected) throws RemoteException {
+        if (this.controller == null) {
+            return false;
+        }
+        this.controller.addUserConnected(connected);
+        return true;
+    }
 
+    public boolean friendInviteRecived(String sender) throws RemoteException {
+        if (this.controller == null) {
+            return false;
+        }
+        this.controller.addReceivedFriendRequest(sender);
+        return true;
+    }
+
+    public boolean friendInviteAccepted(User accepted) throws RemoteException {
+        if (this.controller == null) {
+            return false;
+        }
+        this.controller.removeSendedFriendRequest(accepted.getUsername());
+        this.controller.addUserFriend(accepted);
+        return true;
+    }
+
+    public boolean friendInviteRejected(String rejected){
+        if (this.controller == null) {
+            return false;
+        }
+        this.controller.removeReceivedFriendRequest(rejected);
+        return true;
+    }
+
+    public boolean addMessage(Message message) throws RemoteException {
+        if (this.controller == null) {
+            return false;
+        }
+        this.controller.addMessage(message);
+        return true;
+    }
 
     public void registerController(ClientController controller) {
         this.controller = controller;
@@ -99,4 +142,6 @@ public class ClientService {
     public void setHost(String host) {
         this.host = host;
     }
+
+
 }

@@ -26,8 +26,9 @@ public class ServerService {
             /* esto sería como la función run de runnable */
             @Override
             protected User call() throws Exception {
-                System.out.println("Conectando al servidor...");
+                System.out.println("Conectando al servidor " + Constants.REGISTRY_URL + "...");
                 server = (ServerInterface) Naming.lookup(Constants.REGISTRY_URL);
+                System.out.println("Conectado al servidor " + Constants.REGISTRY_URL + "...");
                 User user = server.login(username, password, host, port);
                 if (user != null) {
                     isConnected = true;

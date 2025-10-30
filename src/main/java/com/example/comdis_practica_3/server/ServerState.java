@@ -13,7 +13,7 @@ import java.util.HashMap;
 
 public class ServerState {
     private static ServerState instance;
-    HashMap<User, String> connections;
+    HashMap<User, String> connections = new HashMap<>();
     ArrayList<User> connectedUsers = new ArrayList<>();
     // todo ver como hacer para no llamar todo el rato namigng
 
@@ -66,10 +66,22 @@ public class ServerState {
     }
 
     public User login(String username, String password, String host, int port) {
-        User result =  DatabaseManager.getInstance().loginUser(username, password);
+        System.out.println("Connecting database...");
+        User result = DatabaseManager.getInstance().loginUser(username, password);
+        System.out.println("Database answer: " + ((result != null) ? "true" : "false"));
+        // hilo en segundo plano para respuesta rapida y porque esta funcion no esta funcionando
+        new Thread(() -> addConnectedUser(result, host, port)).start();
+        System.out.println("Devolviendo resultado");
+        return result;
+    }
+
+    public void addConnectedUser(User result, String host, int port) {
         connectedUsers.add(result);
         String name = host + ":" + port;
         connections.put(result, name);
+        if (result.getFriends() == null) {
+            return;
+        }
         for (User user : result.getFriends()) {
             for (User friend : connections.keySet()) {
                 if (user.equals(friend)) {
@@ -83,8 +95,6 @@ public class ServerState {
                 }
             }
         }
-
-        return result;
     }
 
     private void notifyFriend(User user, User friend) throws MalformedURLException, NotBoundException, RemoteException {

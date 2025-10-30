@@ -21,6 +21,7 @@ public class ServerInterfaceImplementation extends UnicastRemoteObject implement
         return false;
     }
     public User login(String username, String password, String host, int port) throws RemoteException {
+        System.out.println("User " +  username + " trying to log in.");
         return ServerState.getInstance().login(username, password, host, port);
     }
 

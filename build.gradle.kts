@@ -59,3 +59,26 @@ jlink {
         name = "app"
     }
 }
+
+tasks.register<JavaExec>("runServer") {
+    group = "application"
+    description = "Ejecuta el servidor"
+    mainClass.set("com.example.comdis_practica_3.server.Server")
+    classpath = sourceSets["main"].runtimeClasspath
+    jvmArgs = listOf(
+        "--module-path", classpath.asPath,
+        "--add-modules", "javafx.controls,javafx.fxml"
+    )
+}
+
+tasks.register<JavaExec>("runClient") {
+    group = "application"
+    description = "Ejecuta el cliente"
+    mainClass.set("com.example.comdis_practica_3.client.Client")
+    classpath = sourceSets["main"].runtimeClasspath
+    jvmArgs = listOf(
+        "--module-path", classpath.asPath,
+        "--add-modules", "javafx.controls,javafx.fxml"
+    )
+}
+
