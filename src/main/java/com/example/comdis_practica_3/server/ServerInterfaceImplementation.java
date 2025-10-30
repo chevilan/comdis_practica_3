@@ -1,5 +1,6 @@
 package com.example.comdis_practica_3.server;
 
+import com.example.comdis_practica_3.common.database.DatabaseManager;
 import com.example.comdis_practica_3.common.interfaces.ServerInterface;
 import com.example.comdis_practica_3.common.models.User;
 
@@ -26,8 +27,16 @@ public class ServerInterfaceImplementation extends UnicastRemoteObject implement
     }
 
     public boolean changePassword(String username, String oldPassword, String newPassword) throws RemoteException {
-        return false; //TODO
+        DatabaseManager db = DatabaseManager.getInstance();
+
+        if (!db.verifyUserPassword(username, oldPassword)) {
+            System.out.println("✗ Contraseña incorrecta para usuario: " + username);
+            return false;
+        }
+
+        return db.updateUserPassword(username, newPassword);
     }
+
     public boolean sendFriendInvite(String sender, String receiver) throws RemoteException{
         return false; //TODO
     }
