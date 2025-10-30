@@ -6,7 +6,6 @@ import com.example.comdis_practica_3.common.models.User;
 import javafx.concurrent.Task;
 
 import java.rmi.Naming;
-import java.rmi.RemoteException;
 
 public class ServerService {
     /* singleton (crazy) */
@@ -22,14 +21,14 @@ public class ServerService {
     }
 
     /* Task es una función que se ejecuta en otro hilo en javafx, ServerInterface es lo que devuelve la función run */
-    public Task<User> login(String username, String password) {
+    public Task<User> login(String username, String password, String host, int port) {
         return new Task<>() {
             /* esto sería como la función run de runnable */
             @Override
             protected User call() throws Exception {
                 System.out.println("Conectando al servidor...");
                 server = (ServerInterface) Naming.lookup(Constants.REGISTRY_URL);
-                User user = server.login(username, password);
+                User user = server.login(username, password, host, port);
                 if (user != null) {
                     isConnected = true;
                     System.out.println("Conexión establecida para usuario: " + username);

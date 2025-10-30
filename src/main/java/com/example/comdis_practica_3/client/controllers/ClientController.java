@@ -3,6 +3,7 @@ package com.example.comdis_practica_3.client.controllers;
 import com.example.comdis_practica_3.client.services.ServerService;
 import com.example.comdis_practica_3.common.interfaces.ServerInterface;
 import com.example.comdis_practica_3.common.models.FriendRequest;
+import com.example.comdis_practica_3.common.models.Message;
 import com.example.comdis_practica_3.common.models.User;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
@@ -18,6 +19,9 @@ public class ClientController {
     private User user;
     private ArrayList<User> connectedUsers = new ArrayList<>();
     private ArrayList<FriendRequest> friendRequests = new ArrayList<>();
+    private ArrayList<Message> messages = new ArrayList<>();
+
+
 
     public void initData(User user) {
         this.user = user;

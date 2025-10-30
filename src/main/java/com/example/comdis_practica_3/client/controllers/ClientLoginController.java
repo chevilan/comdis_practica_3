@@ -1,5 +1,6 @@
 package com.example.comdis_practica_3.client.controllers;
 
+import com.example.comdis_practica_3.client.services.ClientService;
 import com.example.comdis_practica_3.client.services.ServerService;
 import com.example.comdis_practica_3.common.models.User;
 import javafx.concurrent.Task;
@@ -13,6 +14,22 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
 public class ClientLoginController {
+
+    private int port;
+    private String host;
+    public void setHost(String host) {
+        this.host = host;
+    }
+    public void setPort(int port) {
+        this.port = port;
+    }
+
+    @FXML
+    private void initialize(){
+        ClientService clientService = ClientService.getInstance();
+        clientService.registerLoginController(this);
+        clientService.startListener();
+    }
 
     @FXML
     private TextField usernameField;
@@ -35,7 +52,7 @@ public class ClientLoginController {
         // una vez validamos el usuario mostramos indicador
         progressIndicator.setVisible(true);
         progressIndicator.setProgress(-1.0);
-        Task<User> task = ServerService.getInstance().login(username, password);
+        Task<User> task = ServerService.getInstance().login(username, password, this.host, this.port);
 
         task.setOnSucceeded(e -> {
             progressIndicator.setVisible(false);

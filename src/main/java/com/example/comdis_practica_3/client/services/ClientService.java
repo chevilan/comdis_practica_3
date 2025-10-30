@@ -27,6 +27,10 @@ public class ClientService {
 
     private ClientService(){}
 
+    public static ClientService getInstance(){
+        return instance;
+    }
+
     public void startListener() {
         new Thread(() -> {
             boolean connected = false;
@@ -61,12 +65,12 @@ public class ClientService {
             }
 
             this.port = currentPort;
+            this.loginController.setPort(this.port);
+            this.loginController.setHost(this.host);
         }, "Client-RMI-Listener").start();
     }
 
-    public static ClientService getInstance(){
-        return instance;
-    }
+
 
     public void registerController(ClientController controller) {
         this.controller = controller;
@@ -84,17 +88,14 @@ public class ClientService {
         if (this.loginController == loginController) this.loginController = null;
     }
 
-    public int getPort() {
-        return port;
-    }
+    public int getPort() { return port; }
 
-    public void setPort(int port) {
-        this.port = port;
-    }
+    public void setPort(int port) { this.port = port; }
 
     public String getHost() {
         return host;
     }
+
     public void setHost(String host) {
         this.host = host;
     }

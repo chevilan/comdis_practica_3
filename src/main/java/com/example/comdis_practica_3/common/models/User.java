@@ -80,6 +80,11 @@ public class User implements Serializable {
     }
 
     @Override
+    public boolean equals(final Object obj) {
+        return (this.username == ((User) obj).username);
+    }
+
+    @Override
     public String toString() {
         return "User{" +
                 "id=" + id +

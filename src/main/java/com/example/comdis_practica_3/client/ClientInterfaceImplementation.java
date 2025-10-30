@@ -1,6 +1,7 @@
 package com.example.comdis_practica_3.client;
 
 import com.example.comdis_practica_3.common.interfaces.ClientsInterface;
+import com.example.comdis_practica_3.common.models.FriendRequest;
 import com.example.comdis_practica_3.common.models.User;
 
 import java.rmi.RemoteException;
@@ -12,20 +13,20 @@ public class ClientInterfaceImplementation extends UnicastRemoteObject implement
         super();
     }
 
-    public boolean sendMessage(User from, String message) throws RemoteException {
-        return true;
+    public boolean sendMessage(User sender, String message) throws RemoteException{
+        return true; //TODO
     }
-    public boolean sendFriendInvite(User from) throws RemoteException{
-        return true;
+    public boolean friendInviteReceived(String sender) throws RemoteException{
+        return true; //TODO
     }
-    public boolean acceptFriendInvite(User from) throws RemoteException{
-        return true;
+    public boolean friendInviteAccepted(User accepted) throws RemoteException{
+        return true; //TODO
     }
-    public boolean rejectFriendInvite(User from) throws RemoteException{
-        return true;
+    public boolean friendInviteRejected(User rejected) throws RemoteException{
+        return true; //TODO
     }
-    public boolean notifyUserConnected(User from) throws RemoteException{
-        return true;
+    public boolean notifyUserConnected(User connected) throws RemoteException{
+        return true; //TODO
     }
 
 }

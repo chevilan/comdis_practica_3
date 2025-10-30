@@ -20,7 +20,20 @@ public class ServerInterfaceImplementation extends UnicastRemoteObject implement
     public boolean deleteUser(String username) throws RemoteException {
         return false;
     }
-    public User login(String username, String password) throws RemoteException {
-        return ServerState.getInstance().login(username, password);
+    public User login(String username, String password, String host, int port) throws RemoteException {
+        return ServerState.getInstance().login(username, password, host, port);
+    }
+
+    public boolean changePassword(String username, String oldPassword, String newPassword) throws RemoteException {
+        return false; //TODO
+    }
+    public boolean sendFriendInvite(String sender, String receiver) throws RemoteException{
+        return false; //TODO
+    }
+    public boolean acceptFriendInvite(String sender, String receiver) throws RemoteException{
+        return false; //TODO
+    }
+    public boolean denyFriendInvite(String sender, String receiver) throws RemoteException{
+        return false; //TODO
     }
 }
