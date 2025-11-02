@@ -4,12 +4,19 @@ import com.example.comdis_practica_3.client.services.ClientService;
 import com.example.comdis_practica_3.client.services.ServerService;
 import com.example.comdis_practica_3.common.models.Message;
 import com.example.comdis_practica_3.common.models.User;
+import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 
 import java.util.ArrayList;
 
@@ -55,6 +62,77 @@ public class ClientController {
         if (sendButton != null) {
             sendButton.setOnAction(evt -> onSendButtonClick());
         }
+        // todo: revisar esto:
+        if (requestsIncomingListView != null) {
+            requestsIncomingListView.setCellFactory(listView -> new ListCell<String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setGraphic(null);
+                        setText(null);
+                    } else {
+                        HBox container = new HBox(10);
+                        container.setAlignment(Pos.CENTER_LEFT);
+                        container.setPadding(new Insets(5, 5, 5, 5));
+
+                        Label usernameLabel = new Label(item);
+                        usernameLabel.setStyle("-fx-text-fill: #ffffff; -fx-font-weight: 600;");
+
+                        Region spacer = new Region();
+                        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+                        Button acceptBtn = new Button("✓");
+                        acceptBtn.getStyleClass().add("accept-button");
+                        acceptBtn.setOnAction(e -> onAcceptFriendRequest(item));
+
+                        Button declineBtn = new Button("✕");
+                        declineBtn.getStyleClass().add("decline-button");
+                        declineBtn.setOnAction(e -> onDeclineFriendRequest(item));
+
+                        container.getChildren().addAll(usernameLabel, spacer, acceptBtn, declineBtn);
+                        setGraphic(container);
+                        setText(null);
+                    }
+                }
+            });
+        }
+
+        if (friendsListView != null) {
+            friendsListView.setCellFactory(listView -> new ListCell<String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setGraphic(null);
+                        setText(null);
+                    } else {
+                        Label label = new Label("👤 " + item);
+                        label.setStyle("-fx-text-fill: #ffffff;");
+                        setGraphic(label);
+                        setText(null);
+                    }
+                }
+            });
+        }
+
+        if (connectedListView != null) {
+            connectedListView.setCellFactory(listView -> new ListCell<String>() {
+                @Override
+                protected void updateItem(String item, boolean empty) {
+                    super.updateItem(item, empty);
+                    if (empty || item == null) {
+                        setGraphic(null);
+                        setText(null);
+                    } else {
+                        Label label = new Label("🟢 " + item);
+                        label.setStyle("-fx-text-fill: #ffffff;");
+                        setGraphic(label);
+                        setText(null);
+                    }
+                }
+            });
+        }
     }
 
     public void initData(User user) {
@@ -75,6 +153,36 @@ public class ClientController {
         new Thread(task).start();
         System.out.println("Invitación enviada de " +  user.getUsername() + " a " + searchFriendField.getText());
         searchFriendField.clear();
+    }
+
+    private void onAcceptFriendRequest(String senderUsername) {
+        System.out.println("Aceptando solicitud de amistad de: " + senderUsername);
+        ServerService serverService = ServerService.getInstance();
+        Task<Boolean> task = serverService.acceptFriendInvite(senderUsername, user.getUsername());
+        task.setOnSucceeded(event -> {
+            if (task.getValue()) {
+                Platform.runLater(() -> {
+                    removeReceivedFriendRequest(senderUsername);
+                    System.out.println("Solicitud aceptada correctamente");
+                });
+            }
+        });
+        new Thread(task).start();
+    }
+
+    private void onDeclineFriendRequest(String senderUsername) {
+        System.out.println("Rechazando solicitud de amistad de: " + senderUsername);
+        ServerService serverService = ServerService.getInstance();
+        Task<Boolean> task = serverService.denyFriendInvite(senderUsername, user.getUsername());
+        task.setOnSucceeded(event -> {
+            if (task.getValue()) {
+                Platform.runLater(() -> {
+                    removeReceivedFriendRequest(senderUsername);
+                    System.out.println("Solicitud rechazada correctamente");
+                });
+            }
+        });
+        new Thread(task).start();
     }
 
     public void handleWindowClose() {
@@ -102,11 +210,8 @@ public class ClientController {
             messagesListView.getItems().add(display);
             messagesListView.scrollTo(messagesListView.getItems().size()-1);
         }
-
-
+        //TODO: enviar mensaje
         messageTextField.clear();
-
-        // todo: send message to server via ServerService if needed
     }
 
     public void addUserConnected(User connected) {

@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="600" prefWidth="1000" stylesheets="@client-login.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.comdis_practica_3.client.controllers.ClientController">
+<BorderPane prefHeight="600" prefWidth="1000" stylesheets="@client.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.comdis_practica_3.client.controllers.ClientController">
 
     <!-- Top: Header with welcome -->
     <top>
@@ -65,7 +65,7 @@
     <center>
         <BorderPane style="-fx-padding:12;">
             <top>
-                <HBox alignment="CENTER_LEFT" spacing="12">
+                <HBox alignment="CENTER_LEFT" spacing="12" style="-fx-padding: 0 0 10 0;">
                     <Label style="-fx-font-size:16px; -fx-font-weight:700;" text="Conversación" />
                     <Pane HBox.hgrow="ALWAYS" />
                     <Label fx:id="connectedCountLabel" style="-fx-text-fill:#a8a29e;" text="En línea: 0" />
@@ -73,8 +73,8 @@
             </top>
 
             <center>
-                <VBox spacing="8">
-                    <ListView fx:id="messagesListView" prefHeight="420">
+                <VBox spacing="8" style="-fx-padding: 10 0 10 0;">
+                    <ListView fx:id="messagesListView" prefHeight="420" VBox.vgrow="ALWAYS">
                         <placeholder>
                             <Label text="Selecciona una conversación para ver los mensajes" />
                         </placeholder>
@@ -83,9 +83,9 @@
             </center>
 
             <bottom>
-                <HBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding:10;">
+                <HBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding:10 0 0 0;">
                     <TextField fx:id="messageTextField" promptText="Escribe un mensaje..." HBox.hgrow="ALWAYS" />
-                    <Button fx:id="sendButton" styleClass="login-button" text="Enviar" />
+                    <Button fx:id="sendButton" text="Enviar" />
                 </HBox>
             </bottom>
         </BorderPane>
@@ -107,7 +107,7 @@
             <Separator />
 
             <Label style="-fx-font-size:13px; -fx-font-weight:700;" text="Conectados" />
-            <ListView fx:id="connectedListView" prefHeight="200" />
+            <ListView fx:id="connectedListView" prefHeight="200" VBox.vgrow="ALWAYS" />
 
             <Separator />
 

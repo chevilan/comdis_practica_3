@@ -94,6 +94,10 @@ public class ServerState {
     }
 
     private void updateFriendInvites(User user) {
+        if (user == null) {
+            System.out.println("Usuario es null");
+            return;
+        }
         System.out.println("Updating friend invites...");
         var dbm = DatabaseManager.getInstance();
         var fRequests = (ArrayList<FriendRequest>) dbm.getReceivedFriendRequests(user.getId());
@@ -180,7 +184,9 @@ public class ServerState {
     }
 
     private User getUserByUsername(String username) {
+        //System.out.println("Buscando usuario " + username);
         for (User user : connectedUsers) {
+            //System.out.println("Comparando " +  user.getUsername() + " con " + username);
             if (user.getUsername().equals(username)) {
                 return user;
             }

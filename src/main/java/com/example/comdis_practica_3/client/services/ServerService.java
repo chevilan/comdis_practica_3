@@ -80,4 +80,33 @@ public class ServerService {
         };
     }
 
+
+
+    //todo: revisar:
+    public Task<Boolean> acceptFriendInvite(String sender, String receiver) {
+        return new Task<>() {
+            @Override
+            protected Boolean call() throws Exception {
+                System.out.println("Aceptando invitación de " + sender + " a " + receiver);
+                if (!isConnected) return false;
+                boolean result = server.acceptFriendInvite(sender, receiver);
+                System.out.println("Invitación aceptada: " + result);
+                return result;
+            }
+        };
+    }
+
+    public Task<Boolean> denyFriendInvite(String sender, String receiver) {
+        return new Task<>() {
+            @Override
+            protected Boolean call() throws Exception {
+                System.out.println("Rechazando invitación de " + sender + " a " + receiver);
+                if (!isConnected) return false;
+                boolean result = server.denyFriendInvite(sender, receiver);
+                System.out.println("Invitación rechazada: " + result);
+                return result;
+            }
+        };
+    }
+
 }
