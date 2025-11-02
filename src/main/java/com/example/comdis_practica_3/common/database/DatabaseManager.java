@@ -341,7 +341,7 @@ public class DatabaseManager {
     }
 
     /**
-     * obtener todas las solicitudes recibidas de un susuario
+     * obtener todas las solicitudes recibidas de un usuario
      */
     public List<FriendRequest> getReceivedFriendRequests(int recipientId) {
         List<FriendRequest> requests = new ArrayList<>();
@@ -505,5 +505,47 @@ public class DatabaseManager {
         disconnect();
         connect();
         return isConnected();
+    }
+
+    // ========== MÉTODOS DE CONTRASEÑA ==========
+
+    /**
+     * verificar contraseña de usuario
+     */
+
+    public boolean verifyUserPassword(String username, String password){
+        String sql = "SELECT password FROM users WHERE username = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)){
+            stmt.setString(1, username);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()){
+                String storedPassword = rs.getString("password");
+                return storedPassword.equals(password);
+            }
+        }catch (SQLException e){
+            System.err.println("Error al verificar contraseña: " + e.getMessage());
+        }
+        return false;
+    }
+
+    /**
+     * actualiza la contraseña de un usuario
+     */
+
+    public boolean updateUserPassword(String username, String newPassword){
+        String sql = "UPDATE users SET password = ? WHERE username = ?";
+        try(PreparedStatement stmt = connection.prepareStatement(sql)){
+            stmt.setString(1, newPassword);
+            stmt.setString(2, username);
+            int rows = stmt.executeUpdate();
+            if (rows > 0){
+                System.out.println("Contraseña actualizada para usuario: " + username);
+                return true;
+            }
+        } catch (SQLException e){
+            System.err.println("Error al actualizar contraseña: " + e.getMessage());
+        }
+        return false;
     }
 }
