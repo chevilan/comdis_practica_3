@@ -19,6 +19,7 @@ public class ServerState {
     ArrayList<User> connectedUsers = new ArrayList<>();
     ArrayList<User> users;
 
+    /* actualiza la información del servidor con la base de datos */
     public ServerState(){
         updateUsers();
         System.out.println("Iniciando servidor...");
@@ -27,20 +28,20 @@ public class ServerState {
             System.out.println(u);
         }
     }
-
+    /* función para obtener la instancia del singleton */
     public static ServerState getInstance() {
         if (instance == null) {
             instance = new ServerState();
         }
         return instance;
     }
-
+    /* registrar un usuario en la base de datos, también actualiza la lista del servidor */
     public boolean registerUser(String username, String password) throws RemoteException {
         var r = DatabaseManager.getInstance().registerUser(username, password);
         updateUsers();
         return r;
     }
-
+    /* desconecta un usuario del servidor, todo: queda notificar usuarios */
     public boolean disconnect(String username) {
         for (User user : connectedUsers) {
             if (user.getUsername().equals(username)) {
@@ -51,26 +52,12 @@ public class ServerState {
         }
         return false;
     }
-
+    /* obtiene la interfaz de un cliente para ejecutar sus métodos usando username */
     private ClientsInterface getClientInterface(String username) throws RemoteException {
-        for (User user : connections.keySet()) {
-            if (user.getUsername().equals(username)) {
-                String url = "rmi://" + connections.get(user) + "/client";
-                System.out.println(url);
-                try {
-                    ClientsInterface client = (ClientsInterface) Naming.lookup(url);
-                    if (client == null) {
-                        System.out.println("Me cago en dios");
-                    }
-                    return client;
-                } catch (Exception e) {
-                    System.err.println("Error obteniendo interfaz de cliente: " + e.getMessage());
-                }
-            }
-        }
-        return null;
+        var user = getUserByUsername(username);
+        return getClientInterface(user);
     }
-
+    /* obtiene la interfaz de un cliente por usuario */
     private ClientsInterface getClientInterface(User user) throws RemoteException {
         String url = "rmi://" + connections.get(user) + "/client";
         try {
@@ -81,18 +68,18 @@ public class ServerState {
         }
         return null;
     }
-
+    /* logea un usuario en el servidor (la contraseña se envía y almacena en texto plano porque no hace falta más) */
     public User login(String username, String password, String host, int port) {
         System.out.println("Connecting database...");
         User result = DatabaseManager.getInstance().loginUser(username, password);
         System.out.println("Database answer: " + ((result != null) ? "true" : "false"));
-        // hilo en segundo plano para respuesta rapida y porque esta funcion no esta funcionando
+        // ejecución de funciones asíncronas para respuesta rapida y facilitar el debug
         new Thread(() -> addConnectedUser(result, host, port)).start();
         new Thread(() -> updateFriendInvites(getUserByUsername(username))).start();
         System.out.println("Devolviendo resultado");
         return result;
     }
-
+    /* actualizar las invitaciones de un usuario (que se acaba de conectar) todo: faltan las solicitudes salientes*/
     private void updateFriendInvites(User user) {
         if (user == null) {
             System.out.println("Usuario es null");
@@ -109,9 +96,18 @@ public class ServerState {
                 System.err.println("Error notifying friend invite: " + e.getMessage());
             }
         }
+        var fSendedRequests = (ArrayList<FriendRequest>) dbm.getSentFriendRequests(user.getId());
+        System.out.println(fSendedRequests.size() + " invitaciones enviadas pendientes por " + user.getUsername());
+        for (FriendRequest fRequest : fSendedRequests) {
+            try {
+                notifySendedFriendRequest(fRequest.getRequesterId(), fRequest.getRecipientId());
+            } catch (RemoteException e) {
+                System.err.println("Error notifying friend invite: " + e.getMessage());
+            }
+        }
     }
-
-    public void addConnectedUser(User result, String host, int port) {
+    /* añade una conexión a la lista de conexiones y usuarios conectados */
+    private void addConnectedUser(User result, String host, int port) {
         System.out.println("Adding connected user...");
         connectedUsers.add(result);
         String name = host + ":" + port;
@@ -133,12 +129,12 @@ public class ServerState {
             }
         }
     }
-
-    private void notifyFriend(User user, User friend) throws MalformedURLException, NotBoundException, RemoteException {
+    /* notifica de la conexión de un amigo fixme: comprobar que funcione */
+    private void notifyFriend(User user, User friend) throws RemoteException {
         ClientsInterface client = getClientInterface(friend);
         client.notifyUserConnected(user);
     }
-
+    /* envia una invitación */
     public boolean sendFriendInvite(String sender, String receiver) throws RemoteException {
         // primero sube la request a la bd y después intenta enviar la soli al usuario en si
         var dbm = DatabaseManager.getInstance();
@@ -161,6 +157,14 @@ public class ServerState {
     private void notifyFriendInvite(int idSender, int idReceiver) throws RemoteException {
         var client = getClientInterface(getUserbyId(idReceiver).getUsername());
         client.friendInviteReceived(getUserbyId(idSender).getUsername());
+    }
+
+    private void notifySendedFriendRequest(int idSender, int idReceiver) throws RemoteException {
+        var client = getClientInterface(getUserbyId(idSender).getUsername());
+        if (client == null) {
+            return;
+        }
+        client.addSendedFriendInvite(getUserbyId(idReceiver).getUsername());
     }
 
     private User getUserbyId(int id) throws RemoteException {
@@ -198,5 +202,48 @@ public class ServerState {
         var dbm = DatabaseManager.getInstance();
         /* cargar todos los users existente */
         users = (ArrayList<User>) dbm.getAllUsers();
+    }
+
+    public boolean acceptFriendInvite(String sender, String receiver) throws RemoteException {
+        var uReceiver = getUserByUsername(receiver);
+        var uSender = getUserByUsername(sender);
+        if (uReceiver == null ||  uSender == null) {
+            System.out.println("Usuario no econtrado");
+            return false;
+        }
+        var dbm = DatabaseManager.getInstance();
+        var friendRequests = dbm.getReceivedFriendRequests(uReceiver.getId());
+        var friendRequest = getFRFromListUsingUsernames((ArrayList<FriendRequest>) friendRequests, uSender, uReceiver);
+        if (friendRequest == null) {
+            System.out.println("No se encontro el friend request");
+            return false;
+        }
+        // ya agrega la amistad
+        dbm.acceptFriendRequest(friendRequest.getId(), uSender.getId(), uReceiver.getId());
+        // notificar usuario
+        new Thread(() -> userAcceptedRequest(uSender)).start();
+        return true;
+    }
+
+    private void userAcceptedRequest(User uSender) {
+        try {
+            var client = getClientInterface(uSender);
+            if (client == null) {
+                System.out.println("Usuario no conectado");
+                return;
+            }
+            client.friendInviteAccepted(uSender);
+        } catch (RemoteException e) {
+            System.err.println("Error en ServerState: " + e.getMessage());
+        }
+    }
+
+    private FriendRequest getFRFromListUsingUsernames(ArrayList<FriendRequest> friendRequests, User sender, User receiver) {
+        for (var friendRequest : friendRequests) {
+            if (friendRequest.getRequesterId() == sender.getId() && friendRequest.getRecipientId() == receiver.getId()) {
+                return friendRequest;
+            }
+        }
+        return null;
     }
 }

@@ -18,6 +18,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 
+import java.rmi.RemoteException;
 import java.util.ArrayList;
 
 public class ClientController {

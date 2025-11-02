@@ -80,8 +80,6 @@ public class ServerService {
         };
     }
 
-
-
     //todo: revisar:
     public Task<Boolean> acceptFriendInvite(String sender, String receiver) {
         return new Task<>() {

@@ -144,5 +144,9 @@ public class ClientService {
         this.host = host;
     }
 
+    public boolean addSendedFriendInvite(String receiver) {
+        this.controller.addSendedFriendRequest(receiver);
+        return true;
+    }
 
 }

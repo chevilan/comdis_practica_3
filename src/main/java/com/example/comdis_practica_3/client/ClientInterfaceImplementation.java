@@ -34,5 +34,8 @@ public class ClientInterfaceImplementation extends UnicastRemoteObject implement
     public boolean notifyUserConnected(User connected) throws RemoteException{
         return this.clientService.notifyUserConnected(connected);
     }
+    public boolean addSendedFriendInvite(String receiver) throws RemoteException {
+        return this.clientService.addSendedFriendInvite(receiver);
+    }
 
 }
