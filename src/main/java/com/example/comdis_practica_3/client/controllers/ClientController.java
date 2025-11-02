@@ -52,7 +52,6 @@ public class ClientController {
         clientService.registerController(this);
         clientService.startListener();
 
-        // Wire send button locally in case FXML doesn't set onAction
         if (sendButton != null) {
             sendButton.setOnAction(evt -> onSendButtonClick());
         }
@@ -69,10 +68,13 @@ public class ClientController {
     }
 
     @FXML
-    private void onHelloButtonClick() {
-        if (welcomeText != null && user != null) {
-            welcomeText.setText("Hello, " + user.getUsername() + "!");
-        }
+    public void onAddFriendButtonClick(){
+        System.out.println("Añadiendo usuario");
+        ServerService serverService = ServerService.getInstance();
+        Task<Boolean> task = serverService.sendFriendInvite(user.getUsername(), searchFriendField.getText());
+        new Thread(task).start();
+        System.out.println("Invitación enviada de " +  user.getUsername() + " a " + searchFriendField.getText());
+        searchFriendField.clear();
     }
 
     public void handleWindowClose() {
@@ -88,7 +90,6 @@ public class ClientController {
         new Thread(task).start();
     }
 
-    // Simple send handler - pushes a text entry into the messages list view and stores it
     private void onSendButtonClick() {
         if (messageTextField == null) return;
         String text = messageTextField.getText();
@@ -102,13 +103,10 @@ public class ClientController {
             messagesListView.scrollTo(messagesListView.getItems().size()-1);
         }
 
-        // store message locally
-        // If a Message constructor is available, the developer can replace this with a real Message instance
-        // messages.add(new Message(...));
 
         messageTextField.clear();
 
-        // TODO: send message to server via ServerService if needed
+        // todo: send message to server via ServerService if needed
     }
 
     public void addUserConnected(User connected) {

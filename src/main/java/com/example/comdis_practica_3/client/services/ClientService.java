@@ -42,12 +42,13 @@ public class ClientService {
 
             for (int attempt = 0; attempt < maxPortAttempts && !connected; attempt++) {
                 try {
-                    Registry registry = LocateRegistry.createRegistry(currentPort);
+                    LocateRegistry.createRegistry(currentPort);
                     System.out.println("→ Registry creado en puerto: " + currentPort);
 
                     clientInterface = new ClientInterfaceImplementation();
                     String registryURL = "rmi://localhost:" + Integer.toString(currentPort) + "/client";
-                    registry.rebind(registryURL, clientInterface);
+                    System.out.println("registry URL: " + registryURL);
+                    Naming.rebind(registryURL, clientInterface);
 
                     System.out.println("✓ Cliente registrado correctamente en puerto " + currentPort);
                     connected = true;

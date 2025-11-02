@@ -1,57 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
 
-<BorderPane xmlns="http://javafx.com/javafx/8.0.171"
-            xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.example.comdis_practica_3.client.controllers.ClientController"
-            stylesheets="@client-login.css"
-            prefWidth="1000" prefHeight="600">
+<BorderPane prefHeight="600" prefWidth="1000" stylesheets="@client-login.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.comdis_practica_3.client.controllers.ClientController">
 
     <!-- Top: Header with welcome -->
     <top>
-        <HBox spacing="12" alignment="CENTER_LEFT" style="-fx-padding:14 20 14 20;">
+        <HBox alignment="CENTER_LEFT" spacing="12" style="-fx-padding:14 20 14 20;">
             <VBox spacing="2">
-                <Label fx:id="welcomeText" text="Welcome!" style="-fx-font-size:18px; -fx-font-weight:700;" />
-                <Label text="En línea — Mensajería" style="-fx-font-size:11px; -fx-text-fill: #a8a29e;" />
+                <Label fx:id="welcomeText" style="-fx-font-size:18px; -fx-font-weight:700;" text="Welcome!" />
+                <Label style="-fx-font-size:11px; -fx-text-fill: #a8a29e;" text="En línea — Mensajería" />
             </VBox>
 
             <Pane HBox.hgrow="ALWAYS" />
 
-            <Button text="Cerrar sesión" styleClass="close-button" />
+            <Button styleClass="close-button" text="Cerrar sesión" />
         </HBox>
     </top>
 
     <!-- Left: Friends and Requests -->
     <left>
-        <VBox spacing="12" prefWidth="280" style="-fx-padding:18;">
-            <Label text="Amigos" style="-fx-font-size:14px; -fx-font-weight:700;" />
+        <VBox prefWidth="280" spacing="12" style="-fx-padding:18;">
+            <Label style="-fx-font-size:14px; -fx-font-weight:700;" text="Amigos" />
 
             <TabPane tabClosingPolicy="UNAVAILABLE">
                 <tabs>
                     <Tab text="Contactos">
                         <AnchorPane>
-                            <ListView fx:id="friendsListView" prefHeight="360" AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" />
+                            <ListView fx:id="friendsListView" prefHeight="360" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" />
                         </AnchorPane>
                     </Tab>
                     <Tab text="Solicitudes">
                         <VBox spacing="10" style="-fx-padding:8;">
-                            <Label text="Entrantes" style="-fx-font-weight:600;" />
+                            <Label style="-fx-font-weight:600;" text="Entrantes" />
                             <ListView fx:id="requestsIncomingListView" prefHeight="120" />
 
-                            <Label text="Enviadas" style="-fx-font-weight:600;" />
+                            <Label style="-fx-font-weight:600;" text="Enviadas" />
                             <ListView fx:id="requestsOutgoingListView" prefHeight="120" />
                         </VBox>
                     </Tab>
                 </tabs>
             </TabPane>
 
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <TextField fx:id="searchFriendField" promptText="Buscar amigo..." HBox.hgrow="ALWAYS" />
-                <Button text="Agregar" styleClass="secondary-button" />
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <TextField fx:id="searchFriendField" prefHeight="42.0" prefWidth="139.0" promptText="Buscar amigo..." HBox.hgrow="ALWAYS" />
+                <Button onAction="#onAddFriendButtonClick" styleClass="secondary-button" text="Agregar" />
             </HBox>
         </VBox>
     </left>
@@ -60,10 +65,10 @@
     <center>
         <BorderPane style="-fx-padding:12;">
             <top>
-                <HBox spacing="12" alignment="CENTER_LEFT">
-                    <Label text="Conversación" style="-fx-font-size:16px; -fx-font-weight:700;" />
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <Label style="-fx-font-size:16px; -fx-font-weight:700;" text="Conversación" />
                     <Pane HBox.hgrow="ALWAYS" />
-                    <Label text="En línea: 0" fx:id="connectedCountLabel" style="-fx-text-fill:#a8a29e;" />
+                    <Label fx:id="connectedCountLabel" style="-fx-text-fill:#a8a29e;" text="En línea: 0" />
                 </HBox>
             </top>
 
@@ -78,9 +83,9 @@
             </center>
 
             <bottom>
-                <HBox spacing="8" alignment="CENTER_LEFT" style="-fx-padding:10;">
+                <HBox alignment="CENTER_LEFT" spacing="8" style="-fx-padding:10;">
                     <TextField fx:id="messageTextField" promptText="Escribe un mensaje..." HBox.hgrow="ALWAYS" />
-                    <Button fx:id="sendButton" text="Enviar" styleClass="login-button" />
+                    <Button fx:id="sendButton" styleClass="login-button" text="Enviar" />
                 </HBox>
             </bottom>
         </BorderPane>
@@ -88,33 +93,33 @@
 
     <!-- Right: Connected users and profile -->
     <right>
-        <VBox spacing="12" prefWidth="260" style="-fx-padding:18;">
-            <Label text="Perfil" style="-fx-font-size:14px; -fx-font-weight:700;" />
+        <VBox prefWidth="260" spacing="12" style="-fx-padding:18;">
+            <Label style="-fx-font-size:14px; -fx-font-weight:700;" text="Perfil" />
 
-            <HBox spacing="12" alignment="CENTER_LEFT">
-                <ImageView fitWidth="56" fitHeight="56" preserveRatio="true" />
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <ImageView fitHeight="56" fitWidth="56" preserveRatio="true" />
                 <VBox>
-                    <Label fx:id="usernameLabel" text="Usuario" style="-fx-font-weight:700;" />
-                    <Label text="Disponible" style="-fx-text-fill:#10b981;" />
+                    <Label fx:id="usernameLabel" style="-fx-font-weight:700;" text="Usuario" />
+                    <Label style="-fx-text-fill:#10b981;" text="Disponible" />
                 </VBox>
             </HBox>
 
             <Separator />
 
-            <Label text="Conectados" style="-fx-font-size:13px; -fx-font-weight:700;" />
+            <Label style="-fx-font-size:13px; -fx-font-weight:700;" text="Conectados" />
             <ListView fx:id="connectedListView" prefHeight="200" />
 
             <Separator />
 
-            <Label text="Acciones" style="-fx-font-weight:700;" />
+            <Label style="-fx-font-weight:700;" text="Acciones" />
             <HBox spacing="8">
-                <Button text="Perfil" styleClass="secondary-button" />
-                <Button text="Ajustes" styleClass="secondary-button" />
+                <Button styleClass="secondary-button" text="Perfil" />
+                <Button styleClass="secondary-button" text="Ajustes" />
             </HBox>
 
             <Pane VBox.vgrow="ALWAYS" />
 
-            <Label text="v1.0" style="-fx-text-fill:#a8a29e; -fx-font-size:11px;" />
+            <Label style="-fx-text-fill:#a8a29e; -fx-font-size:11px;" text="v1.0" />
         </VBox>
     </right>
 

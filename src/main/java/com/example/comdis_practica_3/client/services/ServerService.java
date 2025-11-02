@@ -67,4 +67,17 @@ public class ServerService {
         };
     }
 
+    public Task<Boolean> sendFriendInvite(String sender, String receiver) {
+        return new Task<>() {
+            @Override
+            protected Boolean call() throws Exception {
+                System.out.println("Enviando invitación de " + sender + " a " + receiver);
+                server = (ServerInterface) Naming.lookup(Constants.REGISTRY_URL);
+                boolean result = server.sendFriendInvite(sender, receiver);
+                System.out.println("Amistad invitada: " + result);
+                return result;
+            }
+        };
+    }
+
 }

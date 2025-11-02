@@ -29,7 +29,7 @@ public class ServerInterfaceImplementation extends UnicastRemoteObject implement
         return false; //TODO
     }
     public boolean sendFriendInvite(String sender, String receiver) throws RemoteException{
-        return false; //TODO
+        return ServerState.getInstance().sendFriendInvite(sender, receiver);
     }
     public boolean acceptFriendInvite(String sender, String receiver) throws RemoteException{
         return false; //TODO
