@@ -59,7 +59,12 @@ public class ServerState {
     }
     /* obtiene la interfaz de un cliente por usuario */
     private ClientsInterface getClientInterface(User user) throws RemoteException {
-        String url = "rmi://" + connections.get(user) + "/client";
+        System.out.println("Buscando a " + user);
+        for (var con : connections.keySet()) {
+            System.out.println(con);
+        }
+        String con = this.connections.get(user);
+        String url = "rmi://" + con + "/client";
         try {
             ClientsInterface client = (ClientsInterface) Naming.lookup(url);
             return client;
@@ -73,13 +78,24 @@ public class ServerState {
         System.out.println("Connecting database...");
         User result = DatabaseManager.getInstance().loginUser(username, password);
         System.out.println("Database answer: " + ((result != null) ? "true" : "false"));
-        // ejecución de funciones asíncronas para respuesta rapida y facilitar el debug
-        new Thread(() -> addConnectedUser(result, host, port)).start();
+        var conUsers = new Thread(() -> addConnectedUser(result, host, port));
+        conUsers.start();
+        try {
+            conUsers.join(); // hay que esperar porque hace falta que connections tenga los usuarios pa la siguiente fun
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
         new Thread(() -> updateFriendInvites(getUserByUsername(username))).start();
         System.out.println("Devolviendo resultado");
+        for (var u : users) {
+            if (u.getUsername().equals(username)) {
+                System.out.println("Returning: " + u);
+                return u;
+            }
+        }
         return result;
     }
-    /* actualizar las invitaciones de un usuario (que se acaba de conectar) todo: faltan las solicitudes salientes*/
+    /* actualizar las invitaciones de un usuario (que se acaba de conectar) */
     private void updateFriendInvites(User user) {
         if (user == null) {
             System.out.println("Usuario es null");
@@ -112,19 +128,29 @@ public class ServerState {
         connectedUsers.add(result);
         String name = host + ":" + port;
         connections.put(result, name);
-        if (result.getFriends() == null) {
+        System.out.println("Notificando usuarios conectados");
+        notifyFriendsConnected(result);
+    }
+
+    private void notifyFriendsConnected(User user) {
+        if (user == null) {
+            System.out.println("Usuario es null");
             return;
         }
-        for (User user : result.getFriends()) {
+        var friends = user.getFriends();
+        if (friends == null) {
+            System.out.println(user.getUsername() + " no tiene amigos?");
+            return;
+        }
+        System.out.println(friends.size() + " amigos conectados para " + user.getUsername());
+        for (User u : friends) {
             for (User friend : connections.keySet()) {
-                if (user.equals(friend)) {
-                    // si está conectado alguno de sus amigos notificarlo
+                if (friend.equals(u)) {
                     try {
-                        notifyFriend(user, friend);
+                        notifyFriend(friend, friend);
                     } catch (Exception e) {
-                        System.err.println("Error en ServerState: " + e.getMessage());
+                        System.err.println("Error notifying friend invite: " + e.getMessage());
                     }
-
                 }
             }
         }
@@ -188,10 +214,11 @@ public class ServerState {
     }
 
     private User getUserByUsername(String username) {
-        //System.out.println("Buscando usuario " + username);
-        for (User user : connectedUsers) {
-            //System.out.println("Comparando " +  user.getUsername() + " con " + username);
+        System.out.println("Buscando usuario " + username);
+        for (User user : users) {
+            System.out.println("Comparando " +  user.getUsername() + " con " + username);
             if (user.getUsername().equals(username)) {
+                System.out.println("Encontrado!");
                 return user;
             }
         }
@@ -202,6 +229,14 @@ public class ServerState {
         var dbm = DatabaseManager.getInstance();
         /* cargar todos los users existente */
         users = (ArrayList<User>) dbm.getAllUsers();
+        for (var user : users) {
+            var friends = (ArrayList<User>) dbm.getUserFriends(user.getId());
+            if (friends == null) {
+                System.out.println("BD devuelve null friends");
+            }
+            System.out.println("Estableciendo " + friends.size() + " amigos para " + user.getUsername());
+            user.setFriends(friends);
+        }
     }
 
     public boolean acceptFriendInvite(String sender, String receiver) throws RemoteException {
@@ -221,6 +256,11 @@ public class ServerState {
         // ya agrega la amistad
         dbm.acceptFriendRequest(friendRequest.getId(), uSender.getId(), uReceiver.getId());
         // notificar usuario
+        if (uSender == null);
+            System.out.println("Usuario que acepta solicitud es null");
+
+        new Thread(() -> notifyFriendsConnected(uSender)).start();
+        new Thread(() -> notifyFriendsConnected(uReceiver)).start();
         new Thread(() -> userAcceptedRequest(uSender)).start();
         return true;
     }

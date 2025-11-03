@@ -81,7 +81,15 @@ public class User implements Serializable {
 
     @Override
     public boolean equals(final Object obj) {
-        return (this.username == ((User) obj).username);
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        User user = (User) obj;
+        return this.username != null && this.username.equals(user.username);
+    }
+
+    @Override
+    public int hashCode() {
+        return username != null ? username.hashCode() : 0;
     }
 
     @Override
@@ -90,6 +98,7 @@ public class User implements Serializable {
                 "id=" + id +
                 ", username='" + username + '\'' +
                 ", registrationDate=" + registrationDate +
+                ",  friends=" + friends +
                 '}';
     }
 }

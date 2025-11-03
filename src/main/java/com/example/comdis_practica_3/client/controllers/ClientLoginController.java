@@ -117,6 +117,10 @@ public class ClientLoginController {
         Scene scene = new Scene(loader.load());
 
         ClientController controller = loader.getController();
+        if (user == null) {
+            System.out.println("ME CAGO ENDIOOOOOS");
+        }
+        System.out.println("INITIANDO DATA");
         controller.initData(user);
 
         Stage stage = (Stage) usernameField.getScene().getWindow();

@@ -279,6 +279,7 @@ public class DatabaseManager {
         } catch (SQLException e) {
             System.err.println("✗ Error al obtener amigos: " + e.getMessage());
         }
+        System.out.println(friends.size() + " amigos de user " + userId);
         return friends;
     }
 

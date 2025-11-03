@@ -38,4 +38,8 @@ public class ClientInterfaceImplementation extends UnicastRemoteObject implement
         return this.clientService.addSendedFriendInvite(receiver);
     }
 
+    public boolean notifyUserDisconnected(User disconnected) throws RemoteException{
+        return this.clientService.notifyUserDisconnected(disconnected);
+    }
+
 }

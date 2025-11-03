@@ -95,8 +95,18 @@ public class ClientService {
         if (this.controller == null) {
             return false;
         }
+        if (accepted == null)
+            System.out.println("Usuario recibido es null");
         this.controller.removeSendedFriendRequest(accepted.getUsername());
         this.controller.addUserFriend(accepted);
+        return true;
+    }
+
+    public boolean notifyUserDisconnected(User disconnected) {
+        if (this.controller == null) {
+            return false;
+        }
+        this.controller.removeUserConnected(disconnected);
         return true;
     }
 

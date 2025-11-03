@@ -137,12 +137,30 @@ public class ClientController {
     }
 
     public void initData(User user) {
+        if (user == null) {
+            System.out.println("This cant be real");
+            return;
+        }
         this.user = user;
         if (welcomeText != null && user != null) {
             welcomeText.setText("Welcome, " + user.getUsername() + "!");
         }
         if (usernameLabel != null && user != null) {
             usernameLabel.setText(user.getUsername());
+        }
+        updateUserFriends(user);
+    }
+
+    private void updateUserFriends(User user) {
+        var friends = user.getFriends();
+
+        if (friends == null){
+            System.out.println("no hay amigos");
+            return;
+        }
+        System.out.println(friends.size() + " amigos para " + user.getUsername());
+        for (var friend : friends) {
+            friendsListView.getItems().add(friend.getUsername());
         }
     }
 
@@ -152,7 +170,8 @@ public class ClientController {
         ServerService serverService = ServerService.getInstance();
         Task<Boolean> task = serverService.sendFriendInvite(user.getUsername(), searchFriendField.getText());
         new Thread(task).start();
-        System.out.println("Invitación enviada de " +  user.getUsername() + " a " + searchFriendField.getText());
+        System.out.println("Invitación enviada de " + user.getUsername() + " a " + searchFriendField.getText());
+        addSendedFriendRequest(searchFriendField.getText());
         searchFriendField.clear();
     }
 
@@ -216,6 +235,9 @@ public class ClientController {
     }
 
     public void addUserConnected(User connected) {
+        if (connectedUsers.contains(connected)) {
+            return;
+        }
         connectedUsers.add(connected);
         if (connectedListView != null) connectedListView.getItems().add(connected.getUsername());
         updateConnectedCount();

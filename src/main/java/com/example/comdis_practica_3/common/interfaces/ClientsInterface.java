@@ -11,5 +11,6 @@ public interface ClientsInterface extends Remote {
     boolean friendInviteAccepted(User accepted) throws RemoteException;
     boolean friendInviteRejected(String rejected) throws RemoteException;
     boolean notifyUserConnected(User connected) throws RemoteException;
+    boolean notifyUserDisconnected(User disconnected) throws RemoteException;
     boolean addSendedFriendInvite(String receiver) throws RemoteException;
 }

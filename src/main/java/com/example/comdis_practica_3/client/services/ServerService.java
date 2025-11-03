@@ -86,7 +86,6 @@ public class ServerService {
             @Override
             protected Boolean call() throws Exception {
                 System.out.println("Aceptando invitación de " + sender + " a " + receiver);
-                if (!isConnected) return false;
                 boolean result = server.acceptFriendInvite(sender, receiver);
                 System.out.println("Invitación aceptada: " + result);
                 return result;
