@@ -143,14 +143,13 @@ public class ServerState {
             return;
         }
         System.out.println(friends.size() + " amigos conectados para " + user.getUsername());
-        for (User u : friends) {
-            for (User friend : connections.keySet()) {
-                if (friend.equals(u)) {
-                    try {
-                        notifyFriend(friend, friend);
-                    } catch (Exception e) {
-                        System.err.println("Error notifying friend invite: " + e.getMessage());
-                    }
+        //fixme: hay un error aquí?
+        for (var friend : friends) { // para cada amigo del usuario
+            if (connectedUsers.contains(friend)) {
+                try {
+                    notifyFriend(user, friend);
+                } catch (Exception e) {
+                    System.err.println("Error notifying friend invite: " + e.getMessage());
                 }
             }
         }

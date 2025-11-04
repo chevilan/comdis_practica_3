@@ -138,7 +138,7 @@ public class ClientController {
 
     public void initData(User user) {
         if (user == null) {
-            System.out.println("This cant be real");
+            System.out.println("Received user is null");
             return;
         }
         this.user = user;
