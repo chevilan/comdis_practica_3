@@ -35,7 +35,7 @@
         <VBox prefWidth="280" spacing="12" style="-fx-padding:18;">
             <Label style="-fx-font-size:14px; -fx-font-weight:700;" text="Amigos" />
 
-            <TabPane tabClosingPolicy="UNAVAILABLE">
+            <TabPane fx:id="friendsTabPane" tabClosingPolicy="UNAVAILABLE">
                 <tabs>
                     <Tab text="Contactos">
                         <AnchorPane>
@@ -114,7 +114,6 @@
             <Label style="-fx-font-weight:700;" text="Acciones" />
             <HBox spacing="8">
                 <Button styleClass="secondary-button" text="Perfil" />
-                <Button styleClass="secondary-button" text="Ajustes" />
             </HBox>
 
             <Pane VBox.vgrow="ALWAYS" />

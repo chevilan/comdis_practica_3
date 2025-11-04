@@ -75,7 +75,7 @@ public class ClientService {
         }, "Client-RMI-Listener").start();
     }
 
-    public boolean notifyUserConnected(User connected) throws RemoteException {
+    public boolean notifyUserConnected(User connected) {
         if (this.controller == null) {
             return false;
         }
@@ -83,7 +83,7 @@ public class ClientService {
         return true;
     }
 
-    public boolean friendInviteRecived(String sender) throws RemoteException {
+    public boolean friendInviteRecived(String sender) {
         if (this.controller == null) {
             return false;
         }
@@ -91,14 +91,18 @@ public class ClientService {
         return true;
     }
 
-    public boolean friendInviteAccepted(User accepted) throws RemoteException {
+    public boolean friendInviteAccepted(User accepted) {
+        System.out.println("Me han aceptado una solicitud");
         if (this.controller == null) {
             return false;
         }
-        if (accepted == null)
+        if (accepted == null){
             System.out.println("Usuario recibido es null");
+            return false;
+        }
         this.controller.removeSendedFriendRequest(accepted.getUsername());
         this.controller.addUserFriend(accepted);
+        this.controller.moveTo("Contactos");
         return true;
     }
 

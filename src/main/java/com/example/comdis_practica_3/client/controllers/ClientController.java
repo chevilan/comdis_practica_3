@@ -9,11 +9,7 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -25,8 +21,6 @@ public class ClientController {
 
     @FXML
     private Label welcomeText;
-
-    // Controls from FXML
     @FXML
     private ListView<String> friendsListView;
     @FXML
@@ -47,6 +41,8 @@ public class ClientController {
     private Label usernameLabel;
     @FXML
     private ListView<String> connectedListView;
+    @FXML
+    private TabPane friendsTabPane;
 
     private User user;
     private ArrayList<User> connectedUsers = new ArrayList<>();
@@ -54,8 +50,16 @@ public class ClientController {
     private ArrayList<String> sendedFriendRequests = new ArrayList<>();
     private ArrayList<Message> messages = new ArrayList<>();
 
+    public ClientController() {
+        System.out.println("[ClientController] ctor -> " + this + " (created)");
+    }
+
     @FXML
     private void initialize(){
+        System.out.println("[ClientController] initialize -> " + this);
+        System.out.println("  friendsTabPane = " + friendsTabPane);
+        System.out.println("  requestsIncomingListView = " + requestsIncomingListView);
+
         ClientService clientService = ClientService.getInstance();
         clientService.registerController(this);
         clientService.startListener();
@@ -143,7 +147,7 @@ public class ClientController {
         }
         this.user = user;
         if (welcomeText != null && user != null) {
-            welcomeText.setText("Welcome, " + user.getUsername() + "!");
+            welcomeText.setText("Bienvenido, " + user.getUsername() + "!");
         }
         if (usernameLabel != null && user != null) {
             usernameLabel.setText(user.getUsername());
@@ -178,9 +182,9 @@ public class ClientController {
     private void onAcceptFriendRequest(String senderUsername) {
         System.out.println("Aceptando solicitud de amistad de: " + senderUsername);
         ServerService serverService = ServerService.getInstance();
-        Task<Boolean> task = serverService.acceptFriendInvite(senderUsername, user.getUsername());
+        Task<User> task = serverService.acceptFriendInvite(senderUsername, user.getUsername());
         task.setOnSucceeded(event -> {
-            if (task.getValue()) {
+            if (task.getValue() != null) {
                 Platform.runLater(() -> {
                     removeReceivedFriendRequest(senderUsername);
                     System.out.println("Solicitud aceptada correctamente");
@@ -256,24 +260,67 @@ public class ClientController {
 
     public void addReceivedFriendRequest(String friendRequest) {
         receivedFriendRequests.add(friendRequest);
-        if (requestsIncomingListView != null) requestsIncomingListView.getItems().add(friendRequest);
+
+        Platform.runLater(() -> {
+            if (requestsIncomingListView != null) requestsIncomingListView.getItems().add(friendRequest);
+
+            if (friendsTabPane == null) {
+                System.out.println("FriendsTabPane is null");
+                return;
+            }
+
+            System.out.println("Cambiando tab");
+            moveTo("Solicitudes");
+        });
+    }
+    public void moveTo(String destiny){
+        Platform.runLater(() -> {
+            for (Tab t : friendsTabPane.getTabs()) {
+                if (destiny.equals(t.getText())) {
+                    friendsTabPane.getSelectionModel().select(t);
+                    break;
+                }
+            }
+        });
     }
     public void removeReceivedFriendRequest(String friendRequest) {
         receivedFriendRequests.remove(friendRequest);
-        if (requestsIncomingListView != null) requestsIncomingListView.getItems().remove(friendRequest);
+        if (requestsIncomingListView != null)
+        Platform.runLater(() -> {requestsIncomingListView.getItems().remove(friendRequest);});
     }
     public void addSendedFriendRequest(String friendRequest) {
         sendedFriendRequests.add(friendRequest);
-        if (requestsOutgoingListView != null) requestsOutgoingListView.getItems().add(friendRequest);
+        if (requestsOutgoingListView != null) {
+            Platform.runLater(() -> {
+                requestsOutgoingListView.getItems().add(friendRequest);
+            });
+        }
     }
     public void removeSendedFriendRequest(String friendRequest) {
         sendedFriendRequests.remove(friendRequest);
-        if (requestsOutgoingListView != null) requestsOutgoingListView.getItems().remove(friendRequest);
+        if (requestsOutgoingListView != null) {
+            Platform.runLater(() -> {
+                requestsOutgoingListView.getItems().remove(friendRequest);
+            });
+        }
     }
 
     public void addUserFriend(User user){
-        this.user.getFriends().add(user);
-        if (friendsListView != null) friendsListView.getItems().add(user.getUsername());
+        Platform.runLater(() -> {
+            if (this.user == null) {
+                System.out.println("addUserFriend: this.user is null - skipping add or buffering needed");
+                return;
+            }
+            if (friendsListView != null) {
+                String username = user.getUsername();
+                if (!friendsListView.getItems().contains(username)) {
+                    friendsListView.getItems().add(username);
+                }
+            }
+            if (this.user.getFriends() != null && !this.user.getFriends().contains(user)) {
+                this.user.getFriends().add(user);
+            }
+        });
     }
 
     public void addMessage(Message message){

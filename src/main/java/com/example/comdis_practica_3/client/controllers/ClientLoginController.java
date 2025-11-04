@@ -112,26 +112,21 @@ public class ClientLoginController {
     }
 
     private void openMainClient(User user) throws Exception {
-
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/comdis_practica_3/client-view.fxml"));
         Scene scene = new Scene(loader.load());
 
         ClientController controller = loader.getController();
-        if (user == null) {
-            System.out.println("ME CAGO ENDIOOOOOS");
-        }
-        System.out.println("INITIANDO DATA");
         controller.initData(user);
 
+        // registrar el controlador que tiene fxml
+        ClientService clientService = ClientService.getInstance();
+        clientService.registerController(controller);
+
         Stage stage = (Stage) usernameField.getScene().getWindow();
-
-        // se ejecuta cuando se intenta cerrar la ventana
-        stage.setOnCloseRequest(event -> {
-            controller.handleWindowClose();
-        });
-
+        stage.setOnCloseRequest(event -> controller.handleWindowClose());
         stage.setScene(scene);
     }
+
 
     private void showAlert(Alert.AlertType type, String title, String header, String content) {
         Alert alert = new Alert(type);

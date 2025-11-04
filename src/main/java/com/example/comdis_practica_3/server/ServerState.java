@@ -32,7 +32,6 @@ public class ServerState {
     }
 
     /* función para obtener la instancia del singleton */
- /* todo: revisar: singleton no thread-safe, pero para este proyecto es suficiente */
     public static ServerState getInstance() {
         if (instance == null) {
             instance = new ServerState();
@@ -82,11 +81,11 @@ public class ServerState {
     }
 
     /* desconecta un usuario del servidor */
- /* todo: revisar: ahora notifica a los amigos cuando un usuario se desconecta */
+    /* todo: revisar: ahora notifica a los amigos cuando un usuario se desconecta */
     public boolean disconnect(String username) {
         User userToDisconnect = null;
 
-        /* todo: revisar: usamos iterator para evitar ConcurrentModificationException */
+        /* usamos iterator para evitar ConcurrentModificationException */
         Iterator<User> iterator = connectedUsers.iterator();
         while (iterator.hasNext()) {
             User user = iterator.next();
@@ -131,7 +130,7 @@ public class ServerState {
     }
 
     /* obtiene un usuario por su id */
- /* todo: revisar: corregido nombre de método (getUserbyId -> getUserById) */
+    /* todo: revisar: corregido nombre de método (getUserbyId -> getUserById) */
     private User getUserById(int id) {
         if (users == null) {
             return null;
@@ -156,7 +155,6 @@ public class ServerState {
     }
 
     /* obtiene la interfaz de un cliente por usuario */
- /* todo: revisar: ahora valida null antes de usar y maneja mejor los errores */
     private ClientsInterface getClientInterface(User user) throws RemoteException {
         if (user == null) {
             System.out.println("Usuario es null al obtener interfaz de cliente");
@@ -175,6 +173,7 @@ public class ServerState {
         }
 
         String url = "rmi://" + con + "/client";
+        System.out.println(url);
         try {
             ClientsInterface client = (ClientsInterface) Naming.lookup(url);
             return client;
@@ -201,8 +200,7 @@ public class ServerState {
             return true;
         }
         boolean r = dbm.sendFriendRequest(senderId, receiverId);
-
-        /* todo: revisar: ahora verifica que el cliente esté conectado antes de notificar */
+        
         ClientsInterface client = getClientInterface(receiver);
         if (client != null) {
             client.friendInviteReceived(sender);
@@ -211,23 +209,29 @@ public class ServerState {
     }
 
     /* acepta una invitación de amistad */
- /* todo: revisar: corregido bug del if vacío y lógica incorrecta en userAcceptedRequest */
-    public boolean acceptFriendInvite(String sender, String receiver) throws RemoteException {
+    public User acceptFriendInvite(String sender, String receiver) {
         User uReceiver = getUserByUsername(receiver);
         User uSender = getUserByUsername(sender);
         if (uReceiver == null || uSender == null) {
             System.out.println("Usuario no encontrado");
-            return false;
+            return null;
         }
         DatabaseManager dbm = DatabaseManager.getInstance();
         ArrayList<FriendRequest> friendRequests = (ArrayList<FriendRequest>) dbm.getReceivedFriendRequests(uReceiver.getId());
         FriendRequest friendRequest = getFRFromListUsingUsernames(friendRequests, uSender, uReceiver);
         if (friendRequest == null) {
             System.out.println("No se encontro el friend request");
-            return false;
+            return null;
         }
         // ya agrega la amistad
         dbm.acceptFriendRequest(friendRequest.getId(), uSender.getId(), uReceiver.getId());
+        try{
+            var client = getClientInterface(sender);
+            client.friendInviteAccepted(uReceiver);
+        } catch (RemoteException e) {
+            System.out.println("Error obteniendo interfaz de cliente: " + e.getMessage());
+        }
+
 
         /* actualizar lista de usuarios para reflejar la nueva amistad */
         updateUsers();
@@ -236,9 +240,9 @@ public class ServerState {
         new Thread(() -> notifyFriendsConnected(uSender)).start();
         new Thread(() -> notifyFriendsConnected(uReceiver)).start();
 
-        /* todo: revisar: ahora notifica al usuario que recibió la solicitud (receiver), no al sender */
+        /* todo: revisar: */
         new Thread(() -> userAcceptedRequest(uReceiver, uSender)).start();
-        return true;
+        return uSender;
     }
 
     /* busca un friend request en la lista usando los usuarios */
@@ -285,7 +289,6 @@ public class ServerState {
     }
 
     /* notifica a un usuario sobre una invitación recibida */
- /* todo: revisar: ahora valida null antes de usar getUserById */
     private void notifyFriendInvite(int idSender, int idReceiver) throws RemoteException {
         User receiver = getUserById(idReceiver);
         User sender = getUserById(idSender);
@@ -300,7 +303,6 @@ public class ServerState {
     }
 
     /* notifica a un usuario sobre una invitación que envió */
- /* todo: revisar: ahora valida null antes de usar getUserById */
     private void notifySendedFriendRequest(int idSender, int idReceiver) throws RemoteException {
         User sender = getUserById(idSender);
         User receiver = getUserById(idReceiver);
@@ -315,7 +317,6 @@ public class ServerState {
     }
 
     /* notifica a los amigos cuando un usuario se conecta */
- /* todo: revisar: ahora valida null correctamente y maneja mejor los errores */
     private void notifyFriendsConnected(User user) {
         if (user == null) {
             System.out.println("Usuario es null");
@@ -327,7 +328,6 @@ public class ServerState {
             return;
         }
         System.out.println(friends.size() + " amigos para notificar sobre " + user.getUsername());
-        /* todo: revisar: notifica a los amigos del usuario que se conectó sobre su conexión */
         for (User friend : friends) {
             if (friend != null && connectedUsers.contains(friend)) {
                 try {
@@ -340,7 +340,6 @@ public class ServerState {
     }
 
     /* notifica de la conexión de un amigo */
- /* todo: revisar: ahora valida que el cliente no sea null antes de llamar */
     private void notifyFriendConnected(User user, User friend) throws RemoteException {
         ClientsInterface client = getClientInterface(friend);
         if (client == null) {
@@ -351,7 +350,7 @@ public class ServerState {
     }
 
     /* notifica a los amigos cuando un usuario se desconecta */
- /* todo: revisar: nueva funcionalidad para notificar desconexiones */
+    /* todo: revisar: nueva funcionalidad para notificar desconexiones */
     private void notifyFriendsDisconnected(User user) {
         if (user == null) {
             return;
@@ -375,7 +374,7 @@ public class ServerState {
     }
 
     /* notifica al usuario que su solicitud fue aceptada */
- /* todo: revisar: ahora recibe el usuario que aceptó y el usuario que recibió la aceptación */
+    /* todo: revisar: ahora recibe el usuario que aceptó y el usuario que recibió la aceptación */
     private void userAcceptedRequest(User receiver, User sender) {
         try {
             ClientsInterface client = getClientInterface(receiver);
@@ -407,7 +406,6 @@ public class ServerState {
     // ==================== ACTUALIZACIÓN DE DATOS ====================
 
     /* actualiza la lista de usuarios desde la base de datos */
- /* todo: revisar: ahora maneja correctamente cuando friends es null */
     private void updateUsers() {
         DatabaseManager dbm = DatabaseManager.getInstance();
         /* cargar todos los users existente */
