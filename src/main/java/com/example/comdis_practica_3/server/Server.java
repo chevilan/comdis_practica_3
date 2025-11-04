@@ -18,7 +18,6 @@ public class Server {
             ServerInterface serverInterface = new ServerInterfaceImplementation();
             String registryURL = Constants.REGISTRY_URL;
             Naming.rebind(registryURL, serverInterface);
-            System.out.println("Iniciando servidor...");
             listRegistry(registryURL);
             System.out.println("Servidor corriendo " + registryURL);
         }

@@ -25,10 +25,10 @@ public class ServerState {
     public ServerState() {
         updateUsers();
         System.out.println("Iniciando servidor...");
-        System.out.println("Usuarios de la aplicación:");
+        /*System.out.println("Usuarios de la aplicación:");
         for (User u : users) {
             System.out.println(u);
-        }
+        }*/
     }
 
     /* función para obtener la instancia del singleton */
@@ -52,17 +52,17 @@ public class ServerState {
     public User login(String username, String password, String host, int port) {
         System.out.println("Connecting database...");
         User result = DatabaseManager.getInstance().loginUser(username, password);
-        System.out.println("Database answer: " + ((result != null) ? "true" : "false"));
+        //System.out.println("Database answer: " + ((result != null) ? "true" : "false"));
 
         if (result == null) {
             return null;
         }
 
-        /* todo: revisar: esperamos a que se agregue el usuario antes de continuar */
+        /* esperamos a que se agregue el usuario antes de continuar */
         Thread conUsers = new Thread(() -> addConnectedUser(result, host, port));
         conUsers.start();
         try {
-            conUsers.join(); // hay que esperar porque hace falta que connections tenga los usuarios pa la siguiente fun
+            conUsers.join();
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
@@ -71,10 +71,10 @@ public class ServerState {
         new Thread(() -> updateFriendInvites(getUserByUsername(username))).start();
 
         /* todo: revisar: devolvemos el usuario actualizado de la lista local en vez del resultado de la bd */
-        System.out.println("Devolviendo resultado");
+        //System.out.println("Devolviendo resultado");
         User updatedUser = getUserByUsername(username);
         if (updatedUser != null) {
-            System.out.println("Returning: " + updatedUser);
+            //System.out.println("Returning: " + updatedUser);
             return updatedUser;
         }
         return result;
@@ -93,7 +93,7 @@ public class ServerState {
                 userToDisconnect = user;
                 iterator.remove();
                 connections.remove(user);
-                System.out.println("User " + user.getUsername() + " has been unregistered!");
+                //System.out.println("User " + user.getUsername() + " has been unregistered!");
                 break;
             }
         }
@@ -113,15 +113,15 @@ public class ServerState {
         if (username == null) {
             return null;
         }
-        System.out.println("Buscando usuario " + username);
+        //System.out.println("Buscando usuario " + username);
         if (users == null) {
             return null;
         }
         for (User user : users) {
             if (user != null && user.getUsername() != null) {
-                System.out.println("Comparando " + user.getUsername() + " con " + username);
+                //System.out.println("Comparando " + user.getUsername() + " con " + username);
                 if (user.getUsername().equals(username)) {
-                    System.out.println("Encontrado!");
+                    //System.out.println("Encontrado!");
                     return user;
                 }
             }
@@ -130,7 +130,6 @@ public class ServerState {
     }
 
     /* obtiene un usuario por su id */
-    /* todo: revisar: corregido nombre de método (getUserbyId -> getUserById) */
     private User getUserById(int id) {
         if (users == null) {
             return null;
@@ -161,10 +160,10 @@ public class ServerState {
             return null;
         }
 
-        System.out.println("Buscando a " + user);
+        /*System.out.println("Buscando a " + user);
         for (User con : connections.keySet()) {
             System.out.println(con);
-        }
+        }*/
 
         String con = this.connections.get(user);
         if (con == null) {
@@ -332,6 +331,7 @@ public class ServerState {
             if (friend != null && connectedUsers.contains(friend)) {
                 try {
                     notifyFriendConnected(user, friend);
+                    notifyFriendConnected(friend, user);
                 } catch (Exception e) {
                     System.err.println("Error notifying friend connected: " + e.getMessage());
                 }
@@ -341,12 +341,14 @@ public class ServerState {
 
     /* notifica de la conexión de un amigo */
     private void notifyFriendConnected(User user, User friend) throws RemoteException {
+        System.out.println("Notificando " + friend.getUsername() + " por " + user.getUsername());
         ClientsInterface client = getClientInterface(friend);
         if (client == null) {
             System.err.println("No se pudo obtener interfaz del amigo " + friend.getUsername());
             return;
         }
         client.notifyUserConnected(user);
+        System.out.println(friend.getUsername() + " notificado.");
     }
 
     /* notifica a los amigos cuando un usuario se desconecta */
@@ -391,16 +393,23 @@ public class ServerState {
     // ==================== GESTIÓN DE CONEXIONES ====================
 
     /* añade una conexión a la lista de conexiones y usuarios conectados */
-    private void addConnectedUser(User result, String host, int port) {
-        if (result == null) {
+    private void addConnectedUser(User user, String host, int port) {
+        if (user == null) {
             return;
         }
+        // obtener usuario al completo
+        for (var u : users) {
+            if (u.getUsername().equals(user.getUsername())) {
+                user = u;
+                System.out.println(user.getUsername() + " encontrado entre los usuarios de la aplicación");
+            }
+        }
         System.out.println("Adding connected user...");
-        connectedUsers.add(result);
+        connectedUsers.add(user);
         String name = host + ":" + port;
-        connections.put(result, name);
+        connections.put(user, name);
         System.out.println("Notificando usuarios conectados");
-        notifyFriendsConnected(result);
+        notifyFriendsConnected(user);
     }
 
     // ==================== ACTUALIZACIÓN DE DATOS ====================
@@ -423,7 +432,7 @@ public class ServerState {
                 System.out.println("BD devuelve null friends para " + user.getUsername());
                 friends = new ArrayList<>();
             }
-            System.out.println("Estableciendo " + friends.size() + " amigos para " + user.getUsername());
+            //System.out.println("Estableciendo " + friends.size() + " amigos para " + user.getUsername());
             user.setFriends(friends);
         }
     }

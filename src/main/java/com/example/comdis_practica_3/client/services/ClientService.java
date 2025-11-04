@@ -77,6 +77,7 @@ public class ClientService {
 
     public boolean notifyUserConnected(User connected) {
         if (this.controller == null) {
+            System.out.println("Controller aún sin inicializar");
             return false;
         }
         this.controller.addUserConnected(connected);

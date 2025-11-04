@@ -243,13 +243,17 @@ public class ClientController {
             return;
         }
         connectedUsers.add(connected);
-        if (connectedListView != null) connectedListView.getItems().add(connected.getUsername());
-        updateConnectedCount();
+        Platform.runLater(() -> {
+            if (connectedListView != null) connectedListView.getItems().add(connected.getUsername());
+            updateConnectedCount();
+        });
     }
     public void removeUserConnected(User connected) {
         connectedUsers.remove(connected);
-        if (connectedListView != null) connectedListView.getItems().remove(connected.getUsername());
-        updateConnectedCount();
+        Platform.runLater(() -> {
+            if (connectedListView != null) connectedListView.getItems().remove(connected.getUsername());
+            updateConnectedCount();
+        });
     }
 
     private void updateConnectedCount() {

@@ -32,6 +32,7 @@ public class ClientInterfaceImplementation extends UnicastRemoteObject implement
         return friendInviteRejected(rejected);
     }
     public boolean notifyUserConnected(User connected) throws RemoteException{
+        System.out.println("Notificación recibida de " + connected.getUsername());
         return this.clientService.notifyUserConnected(connected);
     }
     public boolean addSendedFriendInvite(String receiver) throws RemoteException {
