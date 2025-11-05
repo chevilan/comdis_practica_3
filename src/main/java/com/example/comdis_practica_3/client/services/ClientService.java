@@ -5,12 +5,11 @@ import com.example.comdis_practica_3.client.ClientInterfaceImplementation;
 import com.example.comdis_practica_3.client.controllers.ClientController;
 import com.example.comdis_practica_3.client.controllers.ClientLoginController;
 import com.example.comdis_practica_3.common.models.Message;
-import com.example.comdis_practica_3.common.models.User;
 
 import java.rmi.*;
 import java.rmi.registry.LocateRegistry;
-import java.rmi.registry.Registry;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -37,7 +36,7 @@ public class ClientService {
      */
 
     private final Object lock = new Object();
-    private final List<String> pendingConnected = new ArrayList<>();
+    private final HashMap<String, String> pendingConnected = new HashMap<>();
     private final List<String> pendingIncomingRequests = new ArrayList<>();
     private final List<String> pendingAccepted = new ArrayList<>();
     private final List<String> pendingRejected = new ArrayList<>();
@@ -95,7 +94,7 @@ public class ClientService {
     public boolean notifyUserConnected(String connected, String hostPort) {
         synchronized (lock) {
             if (this.controller == null) {
-                pendingConnected.add(connected);
+                pendingConnected.put(connected, hostPort);
                 System.out.println("Controller null - queued connected user: " + (connected != null ? connected : "null"));
                 return true;
             }
@@ -156,7 +155,7 @@ public class ClientService {
         return true;
     }
 
-    public boolean addMessage(Message message) throws RemoteException {
+    public boolean receiveMessage(Message message) throws RemoteException {
         synchronized (lock) {
             if (this.controller == null) {
                 pendingMessages.add(message);
@@ -164,7 +163,7 @@ public class ClientService {
                 return true;
             }
         }
-        this.controller.addMessage(message);
+        this.controller.receiveMessage(message);
         return true;
     }
 
@@ -172,8 +171,9 @@ public class ClientService {
         this.controller = controller;
         // liberar los buffers
         synchronized (lock) {
-            for (var u : pendingConnected) {
+            for (var u : pendingConnected.keySet()) {
                 this.controller.addUserConnected(u);
+                this.controller.getConnections().put(u, pendingConnected.get(u));
             }
             pendingConnected.clear();
 
@@ -195,7 +195,7 @@ public class ClientService {
             pendingRejected.clear();
 
             for (Message m : pendingMessages) {
-                this.controller.addMessage(m);
+                this.controller.receiveMessage(m);
             }
             pendingMessages.clear();
 

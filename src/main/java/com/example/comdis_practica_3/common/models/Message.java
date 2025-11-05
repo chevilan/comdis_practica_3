@@ -1,8 +1,11 @@
 package com.example.comdis_practica_3.common.models;
 
+import java.io.Serializable;
 import java.sql.Timestamp;
 
-public class Message {
+public class Message implements Serializable {
+    private static final long serialVersionUID = 4L;
+
     private String message;
     private Timestamp timestamp;
     private String source;
@@ -46,5 +49,11 @@ public class Message {
 
     public void setDestiny(String destiny) {
         this.destiny = destiny;
+    }
+
+    @Override
+    public String toString() {
+        var result = "[" + source + " -> " + destiny + "]" + message + "\n";
+        return result;
     }
 }

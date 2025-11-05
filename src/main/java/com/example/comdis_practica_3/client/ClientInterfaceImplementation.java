@@ -3,7 +3,6 @@ package com.example.comdis_practica_3.client;
 import com.example.comdis_practica_3.client.services.ClientService;
 import com.example.comdis_practica_3.common.interfaces.ClientInterface;
 import com.example.comdis_practica_3.common.models.Message;
-import com.example.comdis_practica_3.common.models.User;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -17,7 +16,7 @@ public class ClientInterfaceImplementation extends UnicastRemoteObject implement
     }
     // esta funcion se ejecuta en tu maquina cuando un usuario te envia msg
     public boolean sendMessage(Message message) throws RemoteException{
-        return this.clientService.addMessage(message);
+        return this.clientService.receiveMessage(message);
     }
     public boolean friendInviteReceived(String sender) throws RemoteException{
         return this.clientService.friendInviteRecived(sender);

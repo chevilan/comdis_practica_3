@@ -17,6 +17,7 @@ public class SalientClientService {
 
     public void sendMessage(Message message, String hostPort) {
         String url = "rmi://" + hostPort + "/client";
+        System.out.println("Enviando \" " + message + "\" a " + url);
         try {
             ClientInterface cl = (ClientInterface) Naming.lookup(url);
             cl.sendMessage(message);

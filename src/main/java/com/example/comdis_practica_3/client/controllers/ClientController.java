@@ -181,11 +181,13 @@ public class ClientController {
     private void loadMessages(String user) {
         List<Message> messageList = getMessages(user);
         Platform.runLater(() -> {
+            messagesListView.getItems().clear();
+            messagesListView.getSelectionModel().clearSelection();
             if (messageList == null || messageList.isEmpty()) {
                 conversationMessage.setText("No hay mensajes todavía");
                 return;
             }
-            messagesListView.getSelectionModel().clearAndSelect(0);
+            messagesListView.getSelectionModel().clearAndSelect(-1);
             for (var m : messageList) {
                 if (m.getSource().equals(user)) {
                     messagesListView.getItems().add(user + ": " + m.getMessage());
@@ -302,6 +304,7 @@ public class ClientController {
             messagesListView.scrollTo(messagesListView.getItems().size()-1);
         }
         var message = new Message(text, user.getUsername(), selectedUser);
+        messages.add(message);
         var scs = SalientClientService.getInstance();
         //todo: check:
         new Thread(() -> {scs.sendMessage(message, connections.get(selectedUser));}).start();
@@ -377,6 +380,31 @@ public class ClientController {
                 requestsOutgoingListView.getItems().remove(friendRequest);
             });
         }
+    }
+
+    public void receiveMessage(Message message) {
+        if (!messages.contains(message)) {
+            this.messages.add(message);
+        }
+        Platform.runLater(() -> {
+            // mostrar alerta
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("New message");
+            alert.setHeaderText("Message from " + message.getSource());
+            alert.setContentText(message.getMessage());
+            alert.initOwner(welcomeText != null ? welcomeText.getScene().getWindow() : null);
+            alert.show();
+
+            // si estaba el usuario seleccionado
+            if (messagesListView != null) {
+                if (selectedUser != null && selectedUser.equals(message.getSource())) {
+                    messagesListView.getItems().add(message.getSource() + ": " + message.getMessage());
+                    messagesListView.scrollTo(messagesListView.getItems().size() - 1);
+                } else {
+                    // añadir algo de mensaejes sin leer?
+                }
+            }
+        });
     }
 
     public void addUserFriend(String user){
