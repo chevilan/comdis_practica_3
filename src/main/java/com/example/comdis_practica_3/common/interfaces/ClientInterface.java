@@ -9,7 +9,7 @@ public interface ClientInterface extends Remote {
     //todo: no recibir ningún User, solo string username
     boolean sendMessage(Message message) throws RemoteException;
     boolean friendInviteReceived(String sender) throws RemoteException;
-    boolean friendInviteAccepted(String accepted) throws RemoteException;
+    boolean friendInviteAccepted(String accepted, String hostPort) throws RemoteException;
     boolean friendInviteRejected(String rejected) throws RemoteException;
     boolean notifyUserConnected(String connected, String hostPort) throws RemoteException;
     boolean notifyUserDisconnected(String disconnected) throws RemoteException;

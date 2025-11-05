@@ -257,6 +257,7 @@ public class ClientController {
                 Platform.runLater(() -> {
                     removeReceivedFriendRequest(senderUsername);
                     System.out.println("Solicitud aceptada correctamente");
+                    addUserFriend(senderUsername);
                 });
             }
         });
@@ -302,6 +303,10 @@ public class ClientController {
         if (messagesListView != null) {
             messagesListView.getItems().add(display);
             messagesListView.scrollTo(messagesListView.getItems().size()-1);
+        }
+        if (selectedUser == null || user == null){
+            System.out.println("Usuarios null en mensaje");
+            return;
         }
         var message = new Message(text, user.getUsername(), selectedUser);
         messages.add(message);

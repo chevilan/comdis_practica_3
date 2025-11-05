@@ -116,7 +116,7 @@ public class ClientService {
         return true;
     }
 
-    public boolean friendInviteAccepted(String accepted) {
+    public boolean friendInviteAccepted(String accepted, String hostPort) {
         System.out.println("Me han aceptado una solicitud");
         if (accepted == null || accepted.isEmpty()) {
             System.out.println("Usuario recibido es null");
@@ -131,6 +131,7 @@ public class ClientService {
         }
         this.controller.removeSendedFriendRequest(accepted);
         this.controller.addUserFriend(accepted);
+        this.controller.getConnections().put(accepted, hostPort);
         this.controller.moveTo("Contactos");
         return true;
     }

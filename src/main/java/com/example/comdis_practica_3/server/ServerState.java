@@ -50,8 +50,10 @@ public class ServerState {
 
     /* logea un usuario en el servidor (la contraseña se envía y almacena en texto plano porque no hace falta más) */
     public User login(String username, String password, String host, int port) {
+        System.out.println("Loggeando usuario " + username + " = " + host + ":" + port);
         System.out.println("Connecting database...");
         User result = DatabaseManager.getInstance().loginUser(username, password);
+        System.out.println("Usuario devuelto por la bd" + result);
         //System.out.println("Database answer: " + ((result != null) ? "true" : "false"));
 
         if (result == null) {
@@ -92,8 +94,9 @@ public class ServerState {
             if (user.getUsername().equals(username)) {
                 userToDisconnect = user;
                 iterator.remove();
+                connectedUsers.remove(user); // ambiguo¿?
                 connections.remove(user);
-                //System.out.println("User " + user.getUsername() + " has been unregistered!");
+                System.out.println("User " + user.getUsername() + " has been unregistered!");
                 break;
             }
         }
@@ -165,7 +168,7 @@ public class ServerState {
             System.out.println(con);
         }*/
 
-        String con = this.connections.get(user);
+        String con = connections.get(user);
         if (con == null) {
             System.err.println("Usuario " + user.getUsername() + " no está en la lista de conexiones");
             return null;
@@ -223,10 +226,16 @@ public class ServerState {
             return null;
         }
         // ya agrega la amistad
-        dbm.acceptFriendRequest(friendRequest.getId(), uSender.getId(), uReceiver.getId());
+        if (!dbm.acceptFriendRequest(friendRequest.getId(), uSender.getId(), uReceiver.getId())){
+            System.out.println("Error en la BD con la friend request");
+        }
         try{
             var client = getClientInterface(sender);
-            client.friendInviteAccepted(uReceiver.getUsername());
+            String clientHostPort = connections.get(uReceiver);
+            if  (clientHostPort == null) {
+                System.out.println("No se encontro el host port del cliente a localizar");
+            }
+            client.friendInviteAccepted(uReceiver.getUsername(), clientHostPort);
         } catch (RemoteException e) {
             System.out.println("Error obteniendo interfaz de cliente: " + e.getMessage());
         }
@@ -234,13 +243,23 @@ public class ServerState {
 
         /* actualizar lista de usuarios para reflejar la nueva amistad */
         updateUsers();
+        System.out.println("Usuarios obtenidos");
+        for (User u : users) {
+            if (u.getUsername().equals(uSender.getUsername())) {
+                uSender = u;
+            } else if (u.getUsername().equals(uReceiver.getUsername())) {
+                uReceiver = u;
+            }
+        }
 
         /* notificar a ambos usuarios sobre la nueva amistad */
-        new Thread(() -> notifyFriendsConnected(uSender)).start();
-        new Thread(() -> notifyFriendsConnected(uReceiver)).start();
+        User finalUSender = uSender;
+        new Thread(() -> notifyFriendsConnected(finalUSender)).start();
+        User finalUReceiver = uReceiver;
+        new Thread(() -> notifyFriendsConnected(finalUReceiver)).start();
 
         /* todo: revisar: */
-        new Thread(() -> userAcceptedRequest(uReceiver, uSender)).start();
+        new Thread(() -> userAcceptedRequest(finalUSender, finalUReceiver)).start();
         return uSender;
     }
 
@@ -317,6 +336,7 @@ public class ServerState {
 
     /* notifica a los amigos cuando un usuario se conecta */
     private void notifyFriendsConnected(User user) {
+        System.out.println("Notificando amigos de :" + user);
         if (user == null) {
             System.out.println("Usuario es null");
             return;
@@ -384,7 +404,11 @@ public class ServerState {
                 System.out.println("Usuario no conectado");
                 return;
             }
-            client.friendInviteAccepted(sender.getUsername());
+            String clientHostPort = connections.get(sender);
+            if (clientHostPort == null) {
+                System.out.println("Error obteniendo el hostPort del cliente");
+            }
+            client.friendInviteAccepted(sender.getUsername(), clientHostPort);
         } catch (RemoteException e) {
             System.err.println("Error en ServerState: " + e.getMessage());
         }

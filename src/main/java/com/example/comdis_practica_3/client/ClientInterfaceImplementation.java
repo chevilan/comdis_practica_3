@@ -22,8 +22,8 @@ public class ClientInterfaceImplementation extends UnicastRemoteObject implement
         return this.clientService.friendInviteRecived(sender);
     }
     // usuario accepted acepto tu solicitud
-    public boolean friendInviteAccepted(String accepted) throws RemoteException{
-        return this.clientService.friendInviteAccepted(accepted);
+    public boolean friendInviteAccepted(String accepted, String hostPort) throws RemoteException{
+        return this.clientService.friendInviteAccepted(accepted, hostPort);
     }
     // usuario rejected denego tu solcitud
     public boolean friendInviteRejected(String rejected) throws RemoteException{
