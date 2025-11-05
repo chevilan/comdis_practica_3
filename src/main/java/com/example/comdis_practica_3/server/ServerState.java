@@ -1,7 +1,7 @@
 package com.example.comdis_practica_3.server;
 
 import com.example.comdis_practica_3.common.database.DatabaseManager;
-import com.example.comdis_practica_3.common.interfaces.ClientsInterface;
+import com.example.comdis_practica_3.common.interfaces.ClientInterface;
 import com.example.comdis_practica_3.common.models.FriendRequest;
 import com.example.comdis_practica_3.common.models.User;
 
@@ -145,7 +145,7 @@ public class ServerState {
     // ==================== GESTIÓN DE CONEXIONES RMI ====================
 
     /* obtiene la interfaz de un cliente para ejecutar sus métodos usando username */
-    private ClientsInterface getClientInterface(String username) throws RemoteException {
+    private ClientInterface getClientInterface(String username) throws RemoteException {
         if (username == null) {
             return null;
         }
@@ -154,7 +154,7 @@ public class ServerState {
     }
 
     /* obtiene la interfaz de un cliente por usuario */
-    private ClientsInterface getClientInterface(User user) throws RemoteException {
+    private ClientInterface getClientInterface(User user) throws RemoteException {
         if (user == null) {
             System.out.println("Usuario es null al obtener interfaz de cliente");
             return null;
@@ -174,7 +174,7 @@ public class ServerState {
         String url = "rmi://" + con + "/client";
         System.out.println(url);
         try {
-            ClientsInterface client = (ClientsInterface) Naming.lookup(url);
+            ClientInterface client = (ClientInterface) Naming.lookup(url);
             return client;
         } catch (Exception e) {
             System.err.println("Error obteniendo interfaz de cliente: " + e.getMessage());
@@ -200,7 +200,7 @@ public class ServerState {
         }
         boolean r = dbm.sendFriendRequest(senderId, receiverId);
         
-        ClientsInterface client = getClientInterface(receiver);
+        ClientInterface client = getClientInterface(receiver);
         if (client != null) {
             client.friendInviteReceived(sender);
         }
@@ -226,7 +226,7 @@ public class ServerState {
         dbm.acceptFriendRequest(friendRequest.getId(), uSender.getId(), uReceiver.getId());
         try{
             var client = getClientInterface(sender);
-            client.friendInviteAccepted(uReceiver);
+            client.friendInviteAccepted(uReceiver.getUsername());
         } catch (RemoteException e) {
             System.out.println("Error obteniendo interfaz de cliente: " + e.getMessage());
         }
@@ -294,7 +294,7 @@ public class ServerState {
         if (receiver == null || sender == null) {
             return;
         }
-        ClientsInterface client = getClientInterface(receiver.getUsername());
+        ClientInterface client = getClientInterface(receiver.getUsername());
         if (client == null) {
             return;
         }
@@ -308,7 +308,7 @@ public class ServerState {
         if (sender == null || receiver == null) {
             return;
         }
-        ClientsInterface client = getClientInterface(sender.getUsername());
+        ClientInterface client = getClientInterface(sender.getUsername());
         if (client == null) {
             return;
         }
@@ -342,12 +342,12 @@ public class ServerState {
     /* notifica de la conexión de un amigo */
     private void notifyFriendConnected(User user, User friend) throws RemoteException {
         System.out.println("Notificando " + friend.getUsername() + " por " + user.getUsername());
-        ClientsInterface client = getClientInterface(friend);
+        ClientInterface client = getClientInterface(friend);
         if (client == null) {
             System.err.println("No se pudo obtener interfaz del amigo " + friend.getUsername());
             return;
         }
-        client.notifyUserConnected(user);
+        client.notifyUserConnected(user.getUsername(), connections.get(user));
         System.out.println(friend.getUsername() + " notificado.");
     }
 
@@ -364,9 +364,9 @@ public class ServerState {
         for (User friend : friends) {
             if (friend != null && connectedUsers.contains(friend)) {
                 try {
-                    ClientsInterface client = getClientInterface(friend);
+                    ClientInterface client = getClientInterface(friend);
                     if (client != null) {
-                        client.notifyUserDisconnected(user);
+                        client.notifyUserDisconnected(user.getUsername());
                     }
                 } catch (Exception e) {
                     System.err.println("Error notifying friend disconnected: " + e.getMessage());
@@ -379,12 +379,12 @@ public class ServerState {
     /* todo: revisar: ahora recibe el usuario que aceptó y el usuario que recibió la aceptación */
     private void userAcceptedRequest(User receiver, User sender) {
         try {
-            ClientsInterface client = getClientInterface(receiver);
+            ClientInterface client = getClientInterface(receiver);
             if (client == null) {
                 System.out.println("Usuario no conectado");
                 return;
             }
-            client.friendInviteAccepted(sender);
+            client.friendInviteAccepted(sender.getUsername());
         } catch (RemoteException e) {
             System.err.println("Error en ServerState: " + e.getMessage());
         }

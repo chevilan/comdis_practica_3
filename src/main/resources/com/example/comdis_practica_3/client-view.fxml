@@ -66,7 +66,7 @@
         <BorderPane style="-fx-padding:12;">
             <top>
                 <HBox alignment="CENTER_LEFT" spacing="12" style="-fx-padding: 0 0 10 0;">
-                    <Label style="-fx-font-size:16px; -fx-font-weight:700;" text="Conversación" />
+                    <Label fx:id="conversationUser" style="-fx-font-size:16px; -fx-font-weight:700;" text="Conversación" />
                     <Pane HBox.hgrow="ALWAYS" />
                     <Label fx:id="connectedCountLabel" style="-fx-text-fill:#a8a29e;" text="En línea: 0" />
                 </HBox>
@@ -76,7 +76,7 @@
                 <VBox spacing="8" style="-fx-padding: 10 0 10 0;">
                     <ListView fx:id="messagesListView" prefHeight="420" VBox.vgrow="ALWAYS">
                         <placeholder>
-                            <Label text="Selecciona una conversación para ver los mensajes" />
+                            <Label fx:id="conversationMessage" text="Selecciona una conversación para ver los mensajes" />
                         </placeholder>
                     </ListView>
                 </VBox>

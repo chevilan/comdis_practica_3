@@ -1,6 +1,7 @@
 package com.example.comdis_practica_3.client.controllers;
 
 import com.example.comdis_practica_3.client.services.ClientService;
+import com.example.comdis_practica_3.client.services.SalientClientService;
 import com.example.comdis_practica_3.client.services.ServerService;
 import com.example.comdis_practica_3.common.models.Message;
 import com.example.comdis_practica_3.common.models.User;
@@ -16,6 +17,8 @@ import javafx.scene.layout.Region;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 public class ClientController {
 
@@ -43,12 +46,18 @@ public class ClientController {
     private ListView<String> connectedListView;
     @FXML
     private TabPane friendsTabPane;
+    @FXML
+    private Label conversationUser;
+    @FXML
+    private Label conversationMessage;
 
     private User user;
-    private ArrayList<User> connectedUsers = new ArrayList<>();
+    private ArrayList<String> connectedUsers = new ArrayList<>();
+    private HashMap<String, String> connections = new HashMap<>();
     private ArrayList<String> receivedFriendRequests = new ArrayList<>();
     private ArrayList<String> sendedFriendRequests = new ArrayList<>();
     private ArrayList<Message> messages = new ArrayList<>();
+    private String selectedUser;
 
     public ClientController() {
         System.out.println("[ClientController] ctor -> " + this + " (created)");
@@ -104,6 +113,11 @@ public class ClientController {
         }
 
         if (friendsListView != null) {
+            friendsListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+                if (newVal != null) {
+                    onFriendSelected(newVal);
+                }
+            });
             friendsListView.setCellFactory(listView -> new ListCell<String>() {
                 @Override
                 protected void updateItem(String item, boolean empty) {
@@ -122,6 +136,11 @@ public class ClientController {
         }
 
         if (connectedListView != null) {
+            connectedListView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+                if (newVal != null) {
+                    onConnectedFriendSelected(newVal);
+                }
+            });
             connectedListView.setCellFactory(listView -> new ListCell<String>() {
                 @Override
                 protected void updateItem(String item, boolean empty) {
@@ -138,6 +157,54 @@ public class ClientController {
                 }
             });
         }
+    }
+
+    private void onFriendSelected(String friend) {
+        selectedUser = friend;
+        Platform.runLater(() -> {
+            conversationUser.setText("Conversación con " + selectedUser);
+            connectedListView.getSelectionModel().clearAndSelect(-1);
+        });
+        loadMessages(friend);
+        // todo si es un usuario que no está conectado, mostrar los mensajes, pero no permitir escribir
+    }
+    private void onConnectedFriendSelected(String friend) {
+        selectedUser = friend;
+        Platform.runLater(() -> {
+            conversationUser.setText("Conversación con " + selectedUser);
+            friendsListView.getSelectionModel().clearAndSelect(-1);
+        });
+        loadMessages(friend);
+        // todo mostrar, guardar cargar y todol lo de mensajes
+    }
+
+    private void loadMessages(String user) {
+        List<Message> messageList = getMessages(user);
+        Platform.runLater(() -> {
+            if (messageList == null || messageList.isEmpty()) {
+                conversationMessage.setText("No hay mensajes todavía");
+                return;
+            }
+            messagesListView.getSelectionModel().clearAndSelect(0);
+            for (var m : messageList) {
+                if (m.getSource().equals(user)) {
+                    messagesListView.getItems().add(user + ": " + m.getMessage());
+                } else {
+                    messagesListView.getItems().add("tú: " + m.getMessage());
+                }
+            }
+        });
+    }
+
+    private List<Message> getMessages(String user) {
+        List<Message> result = new ArrayList<>();
+        for (var m : messages) {
+            if (m.getDestiny().equals(user) || m.getSource().equals(user)) {
+                result.add(m);
+            }
+        }
+        result.sort(java.util.Comparator.comparing(Message::getTimestamp));
+        return result;
     }
 
     public void initData(User user) {
@@ -229,29 +296,32 @@ public class ClientController {
         text = text.trim();
         if (text.isEmpty()) return;
 
-        String display = (user != null ? user.getUsername() : "Yo") + ": " + text;
+        String display = (user != null ? user.getUsername() : "tú") + ": " + text;
         if (messagesListView != null) {
             messagesListView.getItems().add(display);
             messagesListView.scrollTo(messagesListView.getItems().size()-1);
         }
-        //TODO: enviar mensaje
+        var message = new Message(text, user.getUsername(), selectedUser);
+        var scs = SalientClientService.getInstance();
+        //todo: check:
+        new Thread(() -> {scs.sendMessage(message, connections.get(selectedUser));}).start();
         messageTextField.clear();
     }
 
-    public void addUserConnected(User connected) {
+    public void addUserConnected(String connected) {
         if (connectedUsers.contains(connected)) {
             return;
         }
         connectedUsers.add(connected);
         Platform.runLater(() -> {
-            if (connectedListView != null) connectedListView.getItems().add(connected.getUsername());
+            if (connectedListView != null) connectedListView.getItems().add(connected);
             updateConnectedCount();
         });
     }
-    public void removeUserConnected(User connected) {
+    public void removeUserConnected(String connected) {
         connectedUsers.remove(connected);
         Platform.runLater(() -> {
-            if (connectedListView != null) connectedListView.getItems().remove(connected.getUsername());
+            if (connectedListView != null) connectedListView.getItems().remove(connected);
             updateConnectedCount();
         });
     }
@@ -309,20 +379,17 @@ public class ClientController {
         }
     }
 
-    public void addUserFriend(User user){
+    public void addUserFriend(String user){
         Platform.runLater(() -> {
             if (this.user == null) {
                 System.out.println("addUserFriend: this.user is null - skipping add or buffering needed");
                 return;
             }
             if (friendsListView != null) {
-                String username = user.getUsername();
+                String username = user;
                 if (!friendsListView.getItems().contains(username)) {
                     friendsListView.getItems().add(username);
                 }
-            }
-            if (this.user.getFriends() != null && !this.user.getFriends().contains(user)) {
-                this.user.getFriends().add(user);
             }
         });
     }
@@ -330,5 +397,13 @@ public class ClientController {
     public void addMessage(Message message){
         this.messages.add(message);
         if (messagesListView != null) messagesListView.getItems().add(message.toString());
+    }
+
+    public HashMap<String, String> getConnections() {
+        return connections;
+    }
+
+    public void setConnections(HashMap<String, String> connections) {
+        this.connections = connections;
     }
 }

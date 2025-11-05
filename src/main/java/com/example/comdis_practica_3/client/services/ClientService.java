@@ -10,6 +10,8 @@ import com.example.comdis_practica_3.common.models.User;
 import java.rmi.*;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * clase de escucha. es necesario poner el cliente a escuchar antes de loggearse, porque para recibir una respuesta hace
@@ -26,6 +28,21 @@ public class ClientService {
     private int maxPortAttempts = 10;
     private ClientInterfaceImplementation clientInterface;
     private boolean connected = false;
+
+    /**
+     * había un problema al recibir funciones (callbacks del servidor), por ejemplo, la notificación de un usuario
+     * conectado, cuando el clientController aún no estaba inicializado. entonces, se perdía la llamada, por esto hay
+     * que crear unos buffers que se liberen cuando se defina el controller. además también se sincronizan las llamadas
+     * con synchronized para que no haya condiciones de carrera
+     */
+
+    private final Object lock = new Object();
+    private final List<String> pendingConnected = new ArrayList<>();
+    private final List<String> pendingIncomingRequests = new ArrayList<>();
+    private final List<String> pendingAccepted = new ArrayList<>();
+    private final List<String> pendingRejected = new ArrayList<>();
+    private final List<Message> pendingMessages = new ArrayList<>();
+    private final List<String> pendingSended = new ArrayList<>();
 
     private ClientService(){}
 
@@ -75,39 +92,51 @@ public class ClientService {
         }, "Client-RMI-Listener").start();
     }
 
-    public boolean notifyUserConnected(User connected) {
-        if (this.controller == null) {
-            System.out.println("Controller aún sin inicializar");
-            return false;
+    public boolean notifyUserConnected(String connected, String hostPort) {
+        synchronized (lock) {
+            if (this.controller == null) {
+                pendingConnected.add(connected);
+                System.out.println("Controller null - queued connected user: " + (connected != null ? connected : "null"));
+                return true;
+            }
         }
         this.controller.addUserConnected(connected);
+        this.controller.getConnections().put(connected, hostPort);
         return true;
     }
 
     public boolean friendInviteRecived(String sender) {
-        if (this.controller == null) {
-            return false;
+        synchronized (lock) {
+            if (this.controller == null) {
+                pendingIncomingRequests.add(sender);
+                System.out.println("Controller null - queued incoming request from: " + sender);
+                return true;
+            }
         }
         this.controller.addReceivedFriendRequest(sender);
         return true;
     }
 
-    public boolean friendInviteAccepted(User accepted) {
+    public boolean friendInviteAccepted(String accepted) {
         System.out.println("Me han aceptado una solicitud");
-        if (this.controller == null) {
-            return false;
-        }
-        if (accepted == null){
+        if (accepted == null || accepted.isEmpty()) {
             System.out.println("Usuario recibido es null");
             return false;
         }
-        this.controller.removeSendedFriendRequest(accepted.getUsername());
+        synchronized (lock) {
+            if (this.controller == null) {
+                pendingAccepted.add(accepted);
+                System.out.println("Controller null - queued accepted friend: " + accepted);
+                return true;
+            }
+        }
+        this.controller.removeSendedFriendRequest(accepted);
         this.controller.addUserFriend(accepted);
         this.controller.moveTo("Contactos");
         return true;
     }
 
-    public boolean notifyUserDisconnected(User disconnected) {
+    public boolean notifyUserDisconnected(String disconnected) {
         if (this.controller == null) {
             return false;
         }
@@ -116,16 +145,24 @@ public class ClientService {
     }
 
     public boolean friendInviteRejected(String rejected){
-        if (this.controller == null) {
-            return false;
+        synchronized (lock) {
+            if (this.controller == null) {
+                pendingRejected.add(rejected);
+                System.out.println("Controller null - queued rejected request: " + rejected);
+                return true;
+            }
         }
         this.controller.removeReceivedFriendRequest(rejected);
         return true;
     }
 
     public boolean addMessage(Message message) throws RemoteException {
-        if (this.controller == null) {
-            return false;
+        synchronized (lock) {
+            if (this.controller == null) {
+                pendingMessages.add(message);
+                System.out.println("Controller null - queued message");
+                return true;
+            }
         }
         this.controller.addMessage(message);
         return true;
@@ -133,6 +170,40 @@ public class ClientService {
 
     public void registerController(ClientController controller) {
         this.controller = controller;
+        // liberar los buffers
+        synchronized (lock) {
+            for (var u : pendingConnected) {
+                this.controller.addUserConnected(u);
+            }
+            pendingConnected.clear();
+
+            for (String s : pendingIncomingRequests) {
+                this.controller.addReceivedFriendRequest(s);
+            }
+            pendingIncomingRequests.clear();
+
+            for (var a : pendingAccepted) {
+                this.controller.removeSendedFriendRequest(a);
+                this.controller.addUserFriend(a);
+                this.controller.moveTo("Contactos");
+            }
+            pendingAccepted.clear();
+
+            for (String r : pendingRejected) {
+                this.controller.removeReceivedFriendRequest(r);
+            }
+            pendingRejected.clear();
+
+            for (Message m : pendingMessages) {
+                this.controller.addMessage(m);
+            }
+            pendingMessages.clear();
+
+            for (String s : pendingSended) {
+                this.controller.addSendedFriendRequest(s);
+            }
+            pendingSended.clear();
+        }
     }
 
     public void unregisterController(ClientController controller) {
@@ -160,7 +231,14 @@ public class ClientService {
     }
 
     public boolean addSendedFriendInvite(String receiver) {
-        this.controller.addSendedFriendRequest(receiver);
+        synchronized (lock) {
+            if (this.controller == null) {
+                pendingSended.add(receiver);
+                System.out.println("Controller null - queued sended invite: " + receiver);
+                return true;
+            }
+        }
+        controller.addSendedFriendRequest(receiver);
         return true;
     }
 
