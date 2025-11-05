@@ -110,4 +110,26 @@ public class ServerService {
         };
     }
 
+    public Task<Boolean> changePassword(String username, String oldPassword, String newPassword){
+        return new Task<>() {
+            /* esto sería como la función run de runnable */
+            protected Boolean call() throws Exception {
+                if (server==null){
+                    System.err.println("No hay conexión con el servidor. No se puede cambiar la contraseña.");
+                    return false;
+                }
+
+                System.out.println("Solicitando cambio de contraseña para usuario: " + username);
+                boolean success = server.changePassword(username, oldPassword, newPassword);
+
+                if (success){
+                    System.out.println("Contraseña actualizada correctamente para " + username);
+                } else{
+                    System.err.println("No se pudo cambiar la contraseña (contraseña actual incorrecta o error en el servidor).");
+                }
+                return success;
+            }
+        };
+    }
+
 }

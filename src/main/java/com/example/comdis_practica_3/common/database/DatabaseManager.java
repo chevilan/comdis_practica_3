@@ -4,6 +4,7 @@ import com.example.comdis_practica_3.common.constants.Constants;
 import com.example.comdis_practica_3.common.models.User;
 import com.example.comdis_practica_3.common.models.Friendship;
 import com.example.comdis_practica_3.common.models.FriendRequest;
+import com.example.comdis_practica_3.common.security.PasswordUtil;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -78,12 +79,17 @@ public class DatabaseManager {
      * registrar usuario
      */
     public boolean registerUser(String username, String password) {
-        String sql = "INSERT INTO users (username, password) VALUES (?, ?)";
+        String sql = "INSERT INTO users (username, password, salt) VALUES (?, ?, ?)";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            String salt = PasswordUtil.generateSaltBase64(16);
+            String hash = PasswordUtil.sha256Base64(password, salt);
+
             stmt.setString(1, username);
-            stmt.setString(2, password);
+            stmt.setString(2, hash);
+            stmt.setString(3, salt);
             stmt.executeUpdate();
-            System.out.println("✓ Usuario " + username + " registrado exitosamente");
+
+            System.out.println("✓ Usuario " + username + " registrado (hash+salt)");
             return true;
         } catch (SQLException e) {
             System.err.println("✗ Error al registrar usuario: " + e.getMessage());
@@ -95,25 +101,37 @@ public class DatabaseManager {
      * logear usuario (devuelve el usuario completo)
      */
     public User loginUser(String username, String password) {
-        String sql = "SELECT id, username, password, registration_date FROM users WHERE username = ? AND password = ?";
+        String sql = "SELECT id, username, password, salt, registration_date FROM users WHERE username = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+
             stmt.setString(1, username);
-            stmt.setString(2, password);
             ResultSet rs = stmt.executeQuery();
 
             if (rs.next()) {
                 int id = rs.getInt("id");
                 String user = rs.getString("username");
-                String pass = rs.getString("password");
+                String storedHash = rs.getString("password");
+                String salt = rs.getString("salt");
                 Timestamp regDate = rs.getTimestamp("registration_date");
-                System.out.println("✓ Login exitoso para usuario: " + username);
-                return new User(id, user, pass, regDate);
+
+                // Generar hash de la contraseña introducida
+                String inputHash = PasswordUtil.sha256Base64(password, salt);
+
+                if (storedHash.equals(inputHash)) {
+                    System.out.println("✓ Login exitoso para usuario: " + username);
+                    return new User(id, user, null, regDate);
+                } else {
+                    System.out.println("✗ Contraseña incorrecta para usuario: " + username);
+                }
+            } else {
+                System.out.println("✗ Usuario no encontrado: " + username);
             }
         } catch (SQLException e) {
             System.err.println("✗ Error al hacer login: " + e.getMessage());
         }
         return null;
     }
+
 
     /**
      * obtener usuario por id
@@ -515,14 +533,16 @@ public class DatabaseManager {
      */
 
     public boolean verifyUserPassword(String username, String password){
-        String sql = "SELECT password FROM users WHERE username = ?";
+        String sql = "SELECT password, salt FROM users WHERE username = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)){
             stmt.setString(1, username);
             ResultSet rs = stmt.executeQuery();
 
             if (rs.next()){
-                String storedPassword = rs.getString("password");
-                return storedPassword.equals(password);
+                String storedHash = rs.getString("password");
+                String salt = rs.getString("salt");
+                String incomingHash = PasswordUtil.sha256Base64(password, salt);
+                return storedHash.equals(incomingHash);
             }
         }catch (SQLException e){
             System.err.println("Error al verificar contraseña: " + e.getMessage());
@@ -535,13 +555,18 @@ public class DatabaseManager {
      */
 
     public boolean updateUserPassword(String username, String newPassword){
-        String sql = "UPDATE users SET password = ? WHERE username = ?";
+        String sql = "UPDATE users SET password = ?, salt = ? WHERE username = ?";
         try(PreparedStatement stmt = connection.prepareStatement(sql)){
-            stmt.setString(1, newPassword);
-            stmt.setString(2, username);
+            String salt = PasswordUtil.generateSaltBase64(16);
+            String hash = PasswordUtil.sha256Base64(newPassword, salt);
+
+            stmt.setString(1, hash);
+            stmt.setString(2, salt);
+            stmt.setString(3, username);
             int rows = stmt.executeUpdate();
+
             if (rows > 0){
-                System.out.println("Contraseña actualizada para usuario: " + username);
+                System.out.println("Contraseña actualizada (hash+salt) para usuario: " + username);
                 return true;
             }
         } catch (SQLException e){
