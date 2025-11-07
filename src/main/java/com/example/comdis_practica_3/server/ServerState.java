@@ -189,6 +189,9 @@ public class ServerState {
 
     /* envia una invitación */
     public boolean sendFriendInvite(String sender, String receiver) throws RemoteException {
+        if (sender.equals(receiver)) {
+            return false;
+        }
         // primero sube la request a la bd y después intenta enviar la soli al usuario en si
         DatabaseManager dbm = DatabaseManager.getInstance();
         User userSender = getUserByUsername(sender);

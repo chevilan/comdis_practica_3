@@ -1,25 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.geometry.Insets?>
 
 <BorderPane prefHeight="500.0" prefWidth="600.0" styleClass="root" stylesheets="@client-login.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.comdis_practica_3.client.controllers.ClientRegisterController">
     <top>
         <HBox alignment="TOP_RIGHT" prefHeight="50.0" prefWidth="600.0" BorderPane.alignment="TOP_RIGHT">
             <padding>
-                <Insets top="10" right="15" />
+                <Insets right="15" top="10" />
             </padding>
-            <children>
-                <Button mnemonicParsing="false" onAction="#handleClose" styleClass="close-button" stylesheets="@client-login.css" text="X" />
-            </children>
         </HBox>
     </top>
     <center>
@@ -44,4 +41,3 @@
         </StackPane>
     </center>
 </BorderPane>
-

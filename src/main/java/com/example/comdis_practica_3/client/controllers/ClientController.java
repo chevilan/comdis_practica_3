@@ -240,10 +240,21 @@ public class ClientController {
     @FXML
     public void onAddFriendButtonClick(){
         System.out.println("Añadiendo usuario");
+        var friend = searchFriendField.getText().trim();
+        if (user.getUsername().equals(friend)) {
+            Platform.runLater(() -> {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Solicitud inválida");
+                alert.setHeaderText(null);
+                alert.setContentText("No puedes enviarte una solicitud de amistad a ti mismo.");
+                alert.initOwner(welcomeText != null ? welcomeText.getScene().getWindow() : null);
+                alert.showAndWait();
+            });
+        }
         ServerService serverService = ServerService.getInstance();
-        Task<Boolean> task = serverService.sendFriendInvite(user.getUsername(), searchFriendField.getText());
+        Task<Boolean> task = serverService.sendFriendInvite(user.getUsername(), friend);
         new Thread(task).start();
-        System.out.println("Invitación enviada de " + user.getUsername() + " a " + searchFriendField.getText());
+        System.out.println("Invitación enviada de " + user.getUsername() + " a " + friend);
         addSendedFriendRequest(searchFriendField.getText());
         searchFriendField.clear();
     }

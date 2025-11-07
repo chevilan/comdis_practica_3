@@ -117,8 +117,6 @@
             </HBox>
 
             <Pane VBox.vgrow="ALWAYS" />
-
-            <Label style="-fx-text-fill:#a8a29e; -fx-font-size:11px;" text="v1.0" />
         </VBox>
     </right>
 
