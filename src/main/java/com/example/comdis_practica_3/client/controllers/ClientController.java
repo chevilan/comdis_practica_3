@@ -50,6 +50,12 @@ public class ClientController {
     private Label conversationUser;
     @FXML
     private Label conversationMessage;
+    @FXML
+    private Label friendsCountLabel;
+    @FXML
+    private Label pendingRequestsCountLabel;
+    @FXML
+    private Button logoutButton;
 
     private User user;
     private ArrayList<String> connectedUsers = new ArrayList<>();
@@ -229,12 +235,30 @@ public class ClientController {
 
         if (friends == null){
             System.out.println("no hay amigos");
+            updateFriendsCount();
             return;
         }
         System.out.println(friends.size() + " amigos para " + user.getUsername());
         for (var friend : friends) {
             friendsListView.getItems().add(friend.getUsername());
         }
+        updateFriendsCount();
+    }
+
+    private void updateFriendsCount() {
+        Platform.runLater(() -> {
+            if (friendsCountLabel != null && friendsListView != null) {
+                friendsCountLabel.setText(String.valueOf(friendsListView.getItems().size()));
+            }
+        });
+    }
+
+    private void updatePendingRequestsCount() {
+        Platform.runLater(() -> {
+            if (pendingRequestsCountLabel != null) {
+                pendingRequestsCountLabel.setText(String.valueOf(receivedFriendRequests.size()));
+            }
+        });
     }
 
     @FXML
@@ -297,6 +321,30 @@ public class ClientController {
         }
     }
 
+    @FXML
+    public void onLogoutButtonClick() {
+        System.out.println("Cerrando sesión del usuario: " + (user != null ? user.getUsername() : "unknown"));
+
+        Platform.runLater(() -> {
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+            alert.setTitle("Cerrar sesión");
+            alert.setHeaderText("¿Estás seguro de que quieres cerrar sesión?");
+            alert.setContentText("Se perderá la conexión con tus amigos.");
+            alert.initOwner(welcomeText != null ? welcomeText.getScene().getWindow() : null);
+
+            alert.showAndWait().ifPresent(response -> {
+                if (response == ButtonType.OK) {
+                    disconnect();
+
+                    // Cerrar la ventana actual y volver al login
+                    if (logoutButton != null && logoutButton.getScene() != null) {
+                        logoutButton.getScene().getWindow().hide();
+                    }
+                }
+            });
+        });
+    }
+
     private void disconnect() {
         if (user == null) return;
         Task<Boolean> task = ServerService.getInstance().disconnect(user.getUsername() );
@@ -356,6 +404,7 @@ public class ClientController {
 
         Platform.runLater(() -> {
             if (requestsIncomingListView != null) requestsIncomingListView.getItems().add(friendRequest);
+            updatePendingRequestsCount();
 
             if (friendsTabPane == null) {
                 System.out.println("FriendsTabPane is null");
@@ -379,7 +428,10 @@ public class ClientController {
     public void removeReceivedFriendRequest(String friendRequest) {
         receivedFriendRequests.remove(friendRequest);
         if (requestsIncomingListView != null)
-        Platform.runLater(() -> {requestsIncomingListView.getItems().remove(friendRequest);});
+        Platform.runLater(() -> {
+            requestsIncomingListView.getItems().remove(friendRequest);
+            updatePendingRequestsCount();
+        });
     }
     public void addSendedFriendRequest(String friendRequest) {
         sendedFriendRequests.add(friendRequest);
@@ -396,6 +448,41 @@ public class ClientController {
                 requestsOutgoingListView.getItems().remove(friendRequest);
             });
         }
+    }
+
+    public void handleLogout() {
+        System.out.println("Cerrando sesión...");
+        disconnect();
+        Platform.runLater(() -> {
+            // Limpiar datos del usuario
+            this.user = null;
+            this.connectedUsers.clear();
+            this.connections.clear();
+            this.receivedFriendRequests.clear();
+            this.sendedFriendRequests.clear();
+            this.messages.clear();
+            this.selectedUser = null;
+
+            // Limpiar vistas
+            if (friendsListView != null) friendsListView.getItems().clear();
+            if (connectedListView != null) connectedListView.getItems().clear();
+            if (requestsIncomingListView != null) requestsIncomingListView.getItems().clear();
+            if (requestsOutgoingListView != null) requestsOutgoingListView.getItems().clear();
+            if (messagesListView != null) messagesListView.getItems().clear();
+
+            // Limpiar campos de texto
+            if (searchFriendField != null) searchFriendField.clear();
+            if (messageTextField != null) messageTextField.clear();
+
+            // Restablecer etiquetas
+            if (welcomeText != null) welcomeText.setText("¡Bienvenido!");
+            if (usernameLabel != null) usernameLabel.setText("");
+            if (connectedCountLabel != null) connectedCountLabel.setText("En línea: 0");
+            if (friendsCountLabel != null) friendsCountLabel.setText("Amigos: 0");
+            if (pendingRequestsCountLabel != null) pendingRequestsCountLabel.setText("Solicitudes pendientes: 0");
+
+            // Volver a la vista de inicio de sesión o realizar otra acción necesaria
+        });
     }
 
     public void receiveMessage(Message message) {
@@ -433,6 +520,7 @@ public class ClientController {
                 String username = user;
                 if (!friendsListView.getItems().contains(username)) {
                     friendsListView.getItems().add(username);
+                    updateFriendsCount();
                 }
             }
         });

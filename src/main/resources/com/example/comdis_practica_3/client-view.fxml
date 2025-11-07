@@ -26,14 +26,24 @@
 
             <Pane HBox.hgrow="ALWAYS" />
 
-            <Button styleClass="close-button" text="Cerrar sesión" />
+            <Button fx:id="logoutButton" onAction="#onLogoutButtonClick" styleClass="close-button" text="Cerrar sesión" />
         </HBox>
     </top>
 
     <!-- Left: Friends and Requests -->
     <left>
         <VBox prefWidth="280" spacing="12" style="-fx-padding:18;">
-            <Label style="-fx-font-size:14px; -fx-font-weight:700;" text="Amigos" />
+            <VBox spacing="4">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label style="-fx-font-size:14px; -fx-font-weight:700;" text="Amigos" />
+                    <Pane HBox.hgrow="ALWAYS" />
+                    <Label fx:id="friendsCountLabel" style="-fx-font-size:12px; -fx-text-fill: #a8a29e;" text="0" />
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label style="-fx-font-size:11px; -fx-text-fill: #a8a29e;" text="Invitaciones pendientes:" />
+                    <Label fx:id="pendingRequestsCountLabel" style="-fx-font-size:11px; -fx-font-weight:700; -fx-text-fill: #10b981;" text="0" />
+                </HBox>
+            </VBox>
 
             <TabPane fx:id="friendsTabPane" tabClosingPolicy="UNAVAILABLE">
                 <tabs>
