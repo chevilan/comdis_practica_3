@@ -277,10 +277,23 @@ public class ClientController {
         }
         ServerService serverService = ServerService.getInstance();
         Task<Boolean> task = serverService.sendFriendInvite(user.getUsername(), friend);
+        task.setOnSucceeded(event -> {
+            Boolean resultado = task.getValue();
+            System.out.println("Resultado: " + resultado);
+
+            if (resultado) {
+                addSendedFriendRequest(searchFriendField.getText());
+                searchFriendField.clear();
+                System.out.println("Invitación enviada correctamente");
+            } else {
+                System.out.println("Error al enviar la invitación");
+            }
+        });
+
+        task.setOnFailed(event -> {
+            System.out.println("Error en el task: " + task.getException());
+        });
         new Thread(task).start();
-        System.out.println("Invitación enviada de " + user.getUsername() + " a " + friend);
-        addSendedFriendRequest(searchFriendField.getText());
-        searchFriendField.clear();
     }
 
     private void onAcceptFriendRequest(String senderUsername) {
@@ -335,8 +348,6 @@ public class ClientController {
             alert.showAndWait().ifPresent(response -> {
                 if (response == ButtonType.OK) {
                     disconnect();
-
-                    // Cerrar la ventana actual y volver al login
                     if (logoutButton != null && logoutButton.getScene() != null) {
                         logoutButton.getScene().getWindow().hide();
                     }
