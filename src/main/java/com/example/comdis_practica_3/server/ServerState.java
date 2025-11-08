@@ -121,6 +121,33 @@ public class ServerState {
         return false;
     }
 
+    public boolean deleteUser(String username, String password) {
+        var db = DatabaseManager.getInstance();
+
+        /* verificar contraseña */
+        if (!db.verifyUserPassword(username, password)) {
+            System.out.println("✗ Contraseña incorrecta para eliminación de usuario: " + username);
+            return false;
+        }
+
+        /* obtener usuario */
+        User user = db.getUserByUsername(username);
+        if (user == null) {
+            System.out.println("✗ Usuario no encontrado: " + username);
+            return false;
+        }
+
+        /* desconectar user */
+        disconnect(username);
+
+        /* eliminar el usuario */
+        boolean deleted = db.deleteUser(user.getId());
+        if (deleted) {
+            System.out.println("✓ Usuario eliminado: " + username);
+        }
+        return deleted;
+    }
+
     // ==================== BÚSQUEDA DE USUARIOS ====================
 
     /* obtiene un usuario por su username */

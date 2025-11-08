@@ -104,10 +104,37 @@
     -fx-background-color: #b91c1c;
 }
 
-/* Close/logout button */
+/* Danger button for profile actions */
+.danger-button {
+    -fx-background-color: #ef4444;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: 700;
+    -fx-padding: 12px 24px;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-cursor: hand;
+}
+
+.danger-button:hover {
+    -fx-background-color: #dc2626;
+    -fx-effect: dropshadow(three-pass-box, rgba(239, 68, 68, 0.6), 16, 0.4, 0, 4);
+}
+
+.danger-button:pressed {
+    -fx-background-color: #b91c1c;
+}
+
+.danger-button:disabled {
+    -fx-background-color: #4a2626;
+    -fx-text-fill: #78716c;
+    -fx-cursor: default;
+}
+
+/* Close button style */
 .close-button {
     -fx-background-color: #ef4444;
     -fx-text-fill: #ffffff;
+    -fx-font-weight: 600;
     -fx-padding: 10px 20px;
     -fx-background-radius: 12px;
     -fx-border-radius: 12px;
@@ -115,7 +142,11 @@
 
 .close-button:hover {
     -fx-background-color: #dc2626;
-    -fx-effect: dropshadow(three-pass-box, rgba(239, 68, 68, 0.4), 12, 0.3, 0, 4);
+    -fx-effect: dropshadow(three-pass-box, rgba(239, 68, 68, 0.4), 12, 0.3, 0, 3);
+}
+
+.close-button:pressed {
+    -fx-background-color: #b91c1c;
 }
 
 .text-field,

@@ -8,13 +8,19 @@ import com.example.comdis_practica_3.common.models.User;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -553,6 +559,51 @@ public class ClientController {
     public void addMessage(Message message){
         this.messages.add(message);
         if (messagesListView != null) messagesListView.getItems().add(message.toString());
+    }
+    //TODO:
+    @FXML
+    public void onProfileButtonClick() {
+        if (user == null) {
+            System.out.println("Error: usuario no disponible para abrir perfil");
+            return;
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/comdis_practica_3/client-profile-view.fxml"));
+            Parent root = loader.load();
+
+            ClientProfileController profileController = loader.getController();
+            profileController.initData(user);
+
+            /* callback si se borra la cuenta, se pasa una func lambda que se ejecuta cuando se borra la acc */
+            profileController.setOnAccountDeleted(() -> {
+                Platform.runLater(() -> {
+                    handleLogout();
+                    if (welcomeText != null && welcomeText.getScene() != null) {
+                        welcomeText.getScene().getWindow().hide();
+                    }
+                });
+            });
+
+            Stage profileStage = new Stage();
+            profileStage.setTitle("Mi Perfil - " + user.getUsername());
+            profileStage.setScene(new Scene(root));
+            profileStage.initModality(Modality.APPLICATION_MODAL);
+            profileStage.initOwner(welcomeText.getScene().getWindow());
+            profileStage.show();
+
+        } catch (IOException e) {
+            System.err.println("Error al abrir ventana de perfil: " + e.getMessage());
+            e.printStackTrace();
+            Platform.runLater(() -> {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText("No se pudo abrir el perfil");
+                alert.setContentText("Ocurrió un error al cargar la ventana de perfil.");
+                alert.initOwner(welcomeText.getScene().getWindow());
+                alert.showAndWait();
+            });
+        }
     }
 
     public HashMap<String, String> getConnections() {

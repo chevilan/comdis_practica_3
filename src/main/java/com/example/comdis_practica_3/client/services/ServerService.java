@@ -132,4 +132,26 @@ public class ServerService {
         };
     }
 
+    public Task<Boolean> deleteUser(String username, String password){
+        return new Task<>() {
+            @Override
+            protected Boolean call() throws Exception {
+                if (server == null){
+                    System.err.println("No hay conexión con el servidor. No se puede eliminar el usuario.");
+                    return false;
+                }
+
+                System.out.println("Solicitando eliminación de usuario: " + username);
+                boolean success = server.deleteUser(username, password);
+
+                if (success){
+                    System.out.println("Usuario eliminado correctamente: " + username);
+                } else{
+                    System.err.println("No se pudo eliminar el usuario (contraseña incorrecta o error en el servidor).");
+                }
+                return success;
+            }
+        };
+    }
+
 }

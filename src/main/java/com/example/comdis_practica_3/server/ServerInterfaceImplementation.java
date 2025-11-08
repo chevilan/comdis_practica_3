@@ -18,8 +18,8 @@ public class ServerInterfaceImplementation extends UnicastRemoteObject implement
     public boolean disconnect(String username) throws RemoteException {
         return ServerState.getInstance().disconnect(username);
     }
-    public boolean deleteUser(String username) throws RemoteException {
-        return false;
+    public boolean deleteUser(String username, String password) throws RemoteException {
+        return ServerState.getInstance().deleteUser(username, password);
     }
     public User login(String username, String password, String host, int port) throws RemoteException {
         System.out.println("User " +  username + " trying to log in.");
