@@ -86,8 +86,15 @@ public class ClientService {
             }
 
             this.port = currentPort;
-            this.loginController.setPort(this.port);
-            this.loginController.setHost(this.host);
+            /* si hay un loginController registrado enviar host port */
+            if (this.loginController != null) {
+                try {
+                    this.loginController.setPort(this.port);
+                    this.loginController.setHost(this.host);
+                } catch (Exception e) {
+                    System.err.println("No se pudo propagar host/port al loginController: " + e.getMessage());
+                }
+            }
         }, "Client-RMI-Listener").start();
     }
 
@@ -132,7 +139,6 @@ public class ClientService {
         this.controller.removeSendedFriendRequest(accepted);
         this.controller.addUserFriend(accepted);
         this.controller.getConnections().put(accepted, hostPort);
-        this.controller.moveTo("Contactos");
         return true;
     }
 
@@ -143,16 +149,20 @@ public class ClientService {
         this.controller.removeUserConnected(disconnected);
         return true;
     }
-
     public boolean friendInviteRejected(String rejected){
+        System.out.println("Me han denegado una solicitud 2");
+        if (rejected == null || rejected.isEmpty()) {
+            System.out.println("Error recibiendo usuario");
+            return false;
+        }
         synchronized (lock) {
             if (this.controller == null) {
                 pendingRejected.add(rejected);
-                System.out.println("Controller null - queued rejected request: " + rejected);
+                System.out.println("Controller null - queued rejected friend: " + rejected);
                 return true;
             }
         }
-        this.controller.removeReceivedFriendRequest(rejected);
+        this.controller.removeSendedFriendRequest(rejected);
         return true;
     }
 

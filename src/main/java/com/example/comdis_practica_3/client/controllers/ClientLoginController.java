@@ -49,10 +49,42 @@ public class ClientLoginController {
             return;
         }
 
-        // una vez validamos el usuario mostramos indicador
+        /* usar el hostport del clientservice */
+        var cs = ClientService.getInstance();
+        String effectiveHost = cs.getHost();
+        int effectivePort = cs.getPort();
+
+        /* si host null usar localhost */
+        if (effectiveHost == null) effectiveHost = "localhost";
+
+        /* siu el puerto es 0 esperar a ver si se pone a listenear */
+        int waited = 0;
+        int waitIntervalMs = 100; // cada 100ms
+        int maxWaitMs = 3000; // timeout total 3s
+        while (effectivePort == 0 && waited < maxWaitMs) {
+            try {
+                Thread.sleep(waitIntervalMs);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+            waited += waitIntervalMs;
+            effectivePort = cs.getPort();
+        }
+
+        this.host = effectiveHost;
+        this.port = effectivePort;
+
+        if (effectivePort == 0) {
+            /* si no hay puerto lanzar error */
+            showAlert(Alert.AlertType.ERROR, "Error", "No se pudo iniciar el listener local", "El cliente no ha podido iniciar el servicio RMI local; inténtalo de nuevo.");
+            return;
+        }
+
+        /* una vez validamos el usuario mostramos indicador */
         progressIndicator.setVisible(true);
         progressIndicator.setProgress(-1.0);
-        Task<User> task = ServerService.getInstance().login(username, password, this.host, this.port);
+        Task<User> task = ServerService.getInstance().login(username, password, effectiveHost, effectivePort);
 
         task.setOnSucceeded(e -> {
             progressIndicator.setVisible(false);
@@ -106,6 +138,12 @@ public class ClientLoginController {
     private void handleRegisterClick() throws Exception {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/comdis_practica_3/client-register-view.fxml"));
         Scene scene = new Scene(loader.load(), 600, 500);
+
+        var loginController = loader.getController();
+        if (loginController instanceof com.example.comdis_practica_3.client.controllers.ClientRegisterController) {
+            com.example.comdis_practica_3.client.controllers.ClientRegisterController regCtrl = (com.example.comdis_practica_3.client.controllers.ClientRegisterController) loginController;
+            var cs = ClientService.getInstance();
+        }
 
         Stage stage = (Stage) usernameField.getScene().getWindow();
         stage.setScene(scene);

@@ -27,7 +27,8 @@ public class ClientInterfaceImplementation extends UnicastRemoteObject implement
     }
     // usuario rejected denego tu solcitud
     public boolean friendInviteRejected(String rejected) throws RemoteException{
-        return friendInviteRejected(rejected);
+        System.out.println("Me han denegado una solicitud");
+        return this.clientService.friendInviteRejected(rejected);
     }
     public boolean notifyUserConnected(String connected, String hostPort) throws RemoteException{
         System.out.println("Notificación recibida de " + connected);

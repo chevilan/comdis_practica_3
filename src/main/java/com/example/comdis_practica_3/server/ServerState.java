@@ -305,7 +305,7 @@ public class ServerState {
         return true;
     }
 
-    /* acepta una invitación de amistad */
+    /* deniega una invitación de amistad */
     public boolean denyFriendInvite(String sender, String receiver) {
         User uReceiver = getUserByUsername(receiver);
         User uSender = getUserByUsername(sender);
@@ -327,15 +327,16 @@ public class ServerState {
             return false;
         }
 
-        /* Notificar al remitente (si está conectado) */
+        /* notificar al remitente (si está conectado) */
         try{
             var client = getClientInterface(sender);
+            System.out.println("Notificando a " + sender + " de que le han denegado su solicitud de amistad a " + uReceiver.getUsername());
             client.friendInviteRejected(uReceiver.getUsername());
         } catch (RemoteException e){
             System.out.println("No se pudo notificar a " + sender+ " sobre la denegación: " + e.getMessage());
         }
 
-        //Actualizar estado general
+        // actualizar estado general
         updateUsers();
 
         System.out.println("Solicitud de amistad rechazada: " + sender + " -> " + receiver);

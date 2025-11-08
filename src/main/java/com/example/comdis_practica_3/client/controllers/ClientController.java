@@ -330,7 +330,7 @@ public class ClientController {
         });
         new Thread(task).start();
     }
-
+    //todo ?
     private void onDeclineFriendRequest(String senderUsername) {
         System.out.println("Rechazando solicitud de amistad de: " + senderUsername);
         ServerService serverService = ServerService.getInstance();

@@ -1,6 +1,8 @@
 package com.example.comdis_practica_3.client.controllers;
 
 import com.example.comdis_practica_3.client.services.ServerService;
+import com.example.comdis_practica_3.client.services.ClientService;
+import com.example.comdis_practica_3.client.controllers.ClientLoginController;
 import com.example.comdis_practica_3.common.interfaces.ServerInterface;
 import com.example.comdis_practica_3.common.models.User;
 import javafx.concurrent.Task;
@@ -103,6 +105,14 @@ public class ClientRegisterController {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/comdis_practica_3/client-login-view.fxml"));
         Scene scene = new Scene(loader.load(), 600, 500);
 
+        /* enviar hostport al nuevo controlador de login */
+        ClientLoginController loginController = loader.getController();
+        if (loginController != null) {
+            var cs = ClientService.getInstance();
+            loginController.setHost(cs.getHost());
+            loginController.setPort(cs.getPort());
+        }
+
         Stage stage = (Stage) usernameField.getScene().getWindow();
         stage.setScene(scene);
     }
@@ -115,4 +125,3 @@ public class ClientRegisterController {
         alert.showAndWait();
     }
 }
-
