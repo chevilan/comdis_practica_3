@@ -105,7 +105,7 @@ public class ServerService {
                 if (!isConnected) return false;
                 boolean result = server.denyFriendInvite(sender, receiver);
                 System.out.println("Invitación rechazada: " + result);
-                return result;
+                return true;
             }
         };
     }

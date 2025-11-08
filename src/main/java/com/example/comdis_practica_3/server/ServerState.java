@@ -305,6 +305,43 @@ public class ServerState {
         return true;
     }
 
+    /* acepta una invitación de amistad */
+    public boolean denyFriendInvite(String sender, String receiver) {
+        User uReceiver = getUserByUsername(receiver);
+        User uSender = getUserByUsername(sender);
+        if (uReceiver == null || uSender == null) {
+            System.out.println("Usuario no encontrado");
+            return false;
+        }
+        DatabaseManager dbm = DatabaseManager.getInstance();
+        ArrayList<FriendRequest> friendRequests = (ArrayList<FriendRequest>) dbm.getReceivedFriendRequests(uReceiver.getId());
+        FriendRequest friendRequest = getFRFromListUsingUsernames(friendRequests, uSender, uReceiver);
+        if (friendRequest == null) {
+            System.out.println("No se encontro el friend request");
+            return false;
+        }
+        /* eliminar la solicitud de amistad */
+        boolean success = dbm.rejectFriendRequest(friendRequest.getId());
+        if (!success){
+            System.out.println("Error al eliminar la solicitud de amistad");
+            return false;
+        }
+
+        /* Notificar al remitente (si está conectado) */
+        try{
+            var client = getClientInterface(sender);
+            client.friendInviteRejected(uReceiver.getUsername());
+        } catch (RemoteException e){
+            System.out.println("No se pudo notificar a " + sender+ " sobre la denegación: " + e.getMessage());
+        }
+
+        //Actualizar estado general
+        updateUsers();
+
+        System.out.println("Solicitud de amistad rechazada: " + sender + " -> " + receiver);
+        return true;
+    }
+
     /* busca un friend request en la lista usando los usuarios */
     private FriendRequest getFRFromListUsingUsernames(ArrayList<FriendRequest> friendRequests, User sender, User receiver) {
         if (friendRequests == null || sender == null || receiver == null) {
