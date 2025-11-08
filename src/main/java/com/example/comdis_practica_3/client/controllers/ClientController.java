@@ -64,6 +64,7 @@ public class ClientController {
     private ArrayList<String> sendedFriendRequests = new ArrayList<>();
     private ArrayList<Message> messages = new ArrayList<>();
     private String selectedUser;
+    private ArrayList<String> friends = new ArrayList<>();
 
     public ClientController() {
         System.out.println("[ClientController] ctor -> " + this + " (created)");
@@ -181,7 +182,6 @@ public class ClientController {
             friendsListView.getSelectionModel().clearAndSelect(-1);
         });
         loadMessages(friend);
-        // todo mostrar, guardar cargar y todol lo de mensajes
     }
 
     private void loadMessages(String user) {
@@ -216,7 +216,7 @@ public class ClientController {
     }
 
     public void initData(User user) {
-        if (user == null) {
+        if (user == null ) {
             System.out.println("Received user is null");
             return;
         }
@@ -241,6 +241,7 @@ public class ClientController {
         System.out.println(friends.size() + " amigos para " + user.getUsername());
         for (var friend : friends) {
             friendsListView.getItems().add(friend.getUsername());
+            this.friends.add(friend.getUsername());
         }
         updateFriendsCount();
     }
@@ -274,6 +275,18 @@ public class ClientController {
                 alert.initOwner(welcomeText != null ? welcomeText.getScene().getWindow() : null);
                 alert.showAndWait();
             });
+            return;
+        }
+        if (this.friends.contains(friend)) {
+            Platform.runLater(() -> {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Solicitud inválida");
+                alert.setHeaderText(null);
+                alert.setContentText("Ya eres amigo de " + friend + ".");
+                alert.initOwner(welcomeText != null ? welcomeText.getScene().getWindow() : null);
+                alert.showAndWait();
+            });
+            return;
         }
         ServerService serverService = ServerService.getInstance();
         Task<Boolean> task = serverService.sendFriendInvite(user.getUsername(), friend);
@@ -299,9 +312,9 @@ public class ClientController {
     private void onAcceptFriendRequest(String senderUsername) {
         System.out.println("Aceptando solicitud de amistad de: " + senderUsername);
         ServerService serverService = ServerService.getInstance();
-        Task<User> task = serverService.acceptFriendInvite(senderUsername, user.getUsername());
+        Task<Boolean> task = serverService.acceptFriendInvite(senderUsername, user.getUsername());
         task.setOnSucceeded(event -> {
-            if (task.getValue() != null) {
+            if (task.getValue()) {
                 Platform.runLater(() -> {
                     removeReceivedFriendRequest(senderUsername);
                     System.out.println("Solicitud aceptada correctamente");
@@ -358,7 +371,7 @@ public class ClientController {
 
     private void disconnect() {
         if (user == null) return;
-        Task<Boolean> task = ServerService.getInstance().disconnect(user.getUsername() );
+        Task<Boolean> task = ServerService.getInstance().disconnect(user.getUsername());
         new Thread(task).start();
     }
 
@@ -381,7 +394,6 @@ public class ClientController {
         var message = new Message(text, user.getUsername(), selectedUser);
         messages.add(message);
         var scs = SalientClientService.getInstance();
-        //todo: check:
         new Thread(() -> {scs.sendMessage(message, connections.get(selectedUser));}).start();
         messageTextField.clear();
     }
@@ -531,6 +543,7 @@ public class ClientController {
                 String username = user;
                 if (!friendsListView.getItems().contains(username)) {
                     friendsListView.getItems().add(username);
+                    friends.add(username);
                     updateFriendsCount();
                 }
             }

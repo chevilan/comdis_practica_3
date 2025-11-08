@@ -81,18 +81,18 @@ public class ServerService {
     }
 
     //todo: revisar: sender otro, reciever yo
-    public Task<User> acceptFriendInvite(String sender, String receiver) {
+    public Task<Boolean> acceptFriendInvite(String sender, String receiver) {
         return new Task<>() {
             @Override
-            protected User call() throws Exception {
+            protected Boolean call() throws Exception {
                 System.out.println("Aceptando invitación de " + sender + " a " + receiver);
-                User result = server.acceptFriendInvite(sender, receiver);
-                if (result == null){
-                    System.out.println("Aceptada invitación a usuario null");
-                    return null;
+                var result = server.acceptFriendInvite(sender, receiver);
+                if (!result){
+                    System.out.println("Invitación errónea");
+                    return false;
                 }
                 System.out.println("Invitación aceptada: " + result);
-                return result;
+                return true;
             }
         };
     }

@@ -40,7 +40,7 @@ public class ServerInterfaceImplementation extends UnicastRemoteObject implement
     public boolean sendFriendInvite(String sender, String receiver) throws RemoteException{
         return ServerState.getInstance().sendFriendInvite(sender, receiver);
     }
-    public User acceptFriendInvite(String sender, String receiver) throws RemoteException{
+    public boolean acceptFriendInvite(String sender, String receiver) throws RemoteException{
         return ServerState.getInstance().acceptFriendInvite(sender, receiver);
     }
     public boolean denyFriendInvite(String sender, String receiver) throws RemoteException{

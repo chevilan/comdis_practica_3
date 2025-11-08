@@ -48,8 +48,20 @@ public class ServerState {
         return r;
     }
 
+    private boolean isUserConnected(String username) {
+        for (User u : connectedUsers) {
+            if (u.getUsername().equals(username)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /* logea un usuario en el servidor (la contraseña se envía y almacena en texto plano porque no hace falta más) */
     public User login(String username, String password, String host, int port) {
+        if (isUserConnected(username)) {
+            return null;
+        }
         System.out.println("Loggeando usuario " + username + " = " + host + ":" + port);
         System.out.println("Connecting database...");
         User result = DatabaseManager.getInstance().loginUser(username, password);
@@ -214,19 +226,19 @@ public class ServerState {
     }
 
     /* acepta una invitación de amistad */
-    public User acceptFriendInvite(String sender, String receiver) {
+    public boolean acceptFriendInvite(String sender, String receiver) {
         User uReceiver = getUserByUsername(receiver);
         User uSender = getUserByUsername(sender);
         if (uReceiver == null || uSender == null) {
             System.out.println("Usuario no encontrado");
-            return null;
+            return false;
         }
         DatabaseManager dbm = DatabaseManager.getInstance();
         ArrayList<FriendRequest> friendRequests = (ArrayList<FriendRequest>) dbm.getReceivedFriendRequests(uReceiver.getId());
         FriendRequest friendRequest = getFRFromListUsingUsernames(friendRequests, uSender, uReceiver);
         if (friendRequest == null) {
             System.out.println("No se encontro el friend request");
-            return null;
+            return false;
         }
         // ya agrega la amistad
         if (!dbm.acceptFriendRequest(friendRequest.getId(), uSender.getId(), uReceiver.getId())){
@@ -235,7 +247,7 @@ public class ServerState {
         try{
             var client = getClientInterface(sender);
             String clientHostPort = connections.get(uReceiver);
-            if  (clientHostPort == null) {
+            if (clientHostPort == null) {
                 System.out.println("No se encontro el host port del cliente a localizar");
             }
             client.friendInviteAccepted(uReceiver.getUsername(), clientHostPort);
@@ -263,7 +275,7 @@ public class ServerState {
 
         /* todo: revisar: */
         new Thread(() -> userAcceptedRequest(finalUSender, finalUReceiver)).start();
-        return uSender;
+        return true;
     }
 
     /* busca un friend request en la lista usando los usuarios */
